@@ -60,6 +60,18 @@ The <action> type attribute can be: add,update,fix,remove.
     </release>
     -->
     <release version="0.2-SNAPSHOT" date="xxxx-yy-zz" description="Current SNAPSHOT - release to be done">
+      <action issue="WHISKER-35" type="fix" dev="pottlinger">
+        Use Apache Commons Secure XML to handle XML files in a safer manner.
+      </action>
+      <action issue="WHISKER-21" type="add" dev="pottlinger">
+        Integrate Whisker with SonarCloud and test coverage configuration.
+      </action>
+      <action issue="WHISKER-33" type="add" dev="pottlinger">
+        Enable reproducible build and keep a changing timestamp for webpage generation.
+      </action>
+      <action issue="WHISKER-32" type="add" dev="pottlinger">
+        Adapt download page to comply with current ASF rules, checksums are not downloaded via CDN, but downloads.apache.org directly.
+      </action>
       <action issue="WHISKER-26" type="add" dev="pottlinger">
         Migrate to new doxia 2.x tech stack and improve webpage and add missing Maven documentation and more project reports.
       </action>

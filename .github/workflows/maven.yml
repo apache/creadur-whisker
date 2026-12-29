@@ -19,6 +19,8 @@ name: GitHub CI
 
 on:
   push:
+    branches:
+      - master
 #    branches-ignore:
 #      - dependabot/**
   pull_request:
@@ -36,8 +38,8 @@ jobs:
 # Caused by: sun.security.validator.ValidatorException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
 #
 # Java 17 disabled, because we are running into https://bugs.openjdk.java.net/browse/JDK-8270866
-# WHISKER-31: Build failures on Windows 8,11,17:
-#        java: [8, 11, 17, 21]
+# WHISKER-31: Build failures on Windows 17:
+#        java: [17, 21, 25]
         java: [21, 25]
       fail-fast: false
 
@@ -46,10 +48,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Configure artifact caching
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -57,7 +59,7 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin' 
           java-version: ${{ matrix.java }}

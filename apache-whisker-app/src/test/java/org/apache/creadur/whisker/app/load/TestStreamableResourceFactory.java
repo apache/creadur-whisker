@@ -41,6 +41,6 @@ class TestStreamableResourceFactory {
         assertNotNull(streamableResource);
         try(InputStream in = streamableResource.open()) {
             assertNotEquals(-1, in.read());
-        };
+        }
     }
 }
