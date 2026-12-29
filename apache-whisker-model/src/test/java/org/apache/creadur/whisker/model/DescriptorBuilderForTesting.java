@@ -24,8 +24,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.apache.creadur.whisker.model.LicenseBuilderForTesting.*;
-import static org.apache.creadur.whisker.model.OrganisationBuilderForTesting.*;
+import static org.apache.creadur.whisker.model.LicenseBuilderForTesting.defaultPrimaryLicense;
+import static org.apache.creadur.whisker.model.OrganisationBuilderForTesting.defaultPrimaryOrganisation;
 
 public class DescriptorBuilderForTesting {
 
@@ -107,8 +107,7 @@ public class DescriptorBuilderForTesting {
 
         Collection<ByOrganisation> publicDomain = Collections.emptyList();
 
-        final WithinDirectory withinDirectory = new WithinDirectory(directoryName, withLicenses, publicDomain);
-        return withinDirectory;
+        return new WithinDirectory(directoryName, withLicenses, publicDomain);
     }
 
     private Collection<Resource> buildResources() {

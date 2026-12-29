@@ -18,26 +18,27 @@
  */
 package org.apache.creadur.whisker.model;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class TestDescriptorOnlyPrimary extends TestCase {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class TestDescriptorOnlyPrimary {
 
     DescriptorBuilderForTesting builder;
     Descriptor subject;
 
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         builder = new DescriptorBuilderForTesting();
     }
 
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testIsOnlyPrimaryWithSubsidaryCopyrightNotice() throws Exception {
+    @Test
+    void isOnlyPrimaryWithSubsidaryCopyrightNotice() {
         builder.withSubsidaryCopyrightNotice().withThirdParty().withDirectory(".");
         subject = builder.build();
-        assertFalse("Work is not only primary when subsidary copyright notices exist.",
-                subject.isOnlyPrimary(builder.contents.iterator().next()));
+        assertThat(subject.isOnlyPrimary(builder.contents.iterator().next()))
+            .as("Work is not only primary when subsidary copyright notices exist.")
+            .isFalse();
     }
 }

@@ -127,8 +127,7 @@ public class DescriptorBuilderForTesting {
 
         Collection<ByOrganisation> publicDomain = Collections.emptyList();
 
-        final WithinDirectory withinDirectory = new WithinDirectory(directoryName, withLicenses, publicDomain);
-        return withinDirectory;
+        return new WithinDirectory(directoryName, withLicenses, publicDomain);
     }
 
     public DescriptorBuilderForTesting withPrimaryCopyrightNotice() {

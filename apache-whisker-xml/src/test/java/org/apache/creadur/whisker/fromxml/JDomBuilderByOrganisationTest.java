@@ -14,116 +14,88 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-
-import junit.framework.TestCase;
+import java.util.Map;
 
 import org.apache.creadur.whisker.model.ByOrganisation;
 import org.apache.creadur.whisker.model.Organisation;
 import org.apache.creadur.whisker.model.Resource;
 import org.jdom2.Element;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * 
- */
-public class JDomBuilderByOrganisationTest extends TestCase {
+class JDomBuilderByOrganisationTest {
     private JDomBuilder subject;
-    
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+
+    @BeforeEach
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testBuildResourcesFromNoResources() throws Exception {
+    @Test
+    void buildResourcesFromNoResources() {
         final Collection<Resource> results = subject.collectResources(new Element("by-organisation"));
-        assertNotNull("Expected empty collection to be returned", results);
-        assertEquals("Expected collection to be empty", 0, results.size());
-    }
-    
-
-    public void testCollectResourcesNumbered1() throws Exception {
-        checkCollectResourcesNumbered(1);
+        assertThat(results).as("Expected collection to be empty").isEmpty();
     }
 
-    public void testCollectResourcesNumbered2() throws Exception {
-        checkCollectResourcesNumbered(2);
-    }
-    
-    public void testCollectResourcesNumbered3() throws Exception {
-        checkCollectResourcesNumbered(3);
-    }
-    
-    public void testCollectResourcesNumbered4() throws Exception {
-        checkCollectResourcesNumbered(4);
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4})
+    void collectResourcesNumbered(final int numberOfResources) {
+        checkCollectResourcesNumbered(numberOfResources);
     }
 
-    public void testOrganisationByIdThrowsIllegalArgumentWhenOrganisationsEmpty() throws Exception {
-        try {
-            subject.organisation(
-                    new Element("by-organisation").setAttribute("id", "some id"), 
-                    Collections.unmodifiableMap(new HashMap<String, Organisation>()));
-            fail("Expected MissingIDException to be thrown when organisation isn't found in map");
-        } catch (MissingIDException e) {
-            // expected
-        } catch (Throwable t) {
-            fail("Expected MissingIDException to be thrown when organisation isn't found in map but instead " 
-                    + t + " was thrown");
-        }
+    @Test
+    void organisationByIdThrowsIllegalArgumentWhenOrganisationsEmpty() {
+        final Element element = new Element("by-organisation").setAttribute("id", "some id");
+        final Map<String, Organisation> organisations = Collections.emptyMap();
+
+        assertThatExceptionOfType(MissingIDException.class)
+            .as("Expected exception when organisation isn't found in map")
+            .isThrownBy(() -> subject.organisation(element, organisations));
     }
 
-    public void testOrganisationByIdThrowsIllegalArgumentWhenOrganisationsMissing() throws Exception {
-        try {
-            final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
-            new Organisation("BOGUS", "name", "url").storeIn(map);
-            subject.organisation(
-                    new Element("by-organisation").setAttribute("id", "some id"), 
-                    Collections.unmodifiableMap(map));
-            fail("Expected MissingIDException to be thrown when organisation isn't found in map");
-        } catch (MissingIDException e) {
-            // expected
-        } catch (Throwable t) {
-            fail("Expected MissingIDException to be thrown when organisation isn't found in map but instead " 
-                    + t + " was thrown");
-        }
+    @Test
+    void organisationByIdThrowsIllegalArgumentWhenOrganisationsMissing() {
+        final Element element = new Element("by-organisation").setAttribute("id", "some id");
+        final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
+        new Organisation("BOGUS", "name", "url").storeIn(map);
+        final Map<String, Organisation> organisations = Collections.unmodifiableMap(map);
+
+        assertThatExceptionOfType(MissingIDException.class)
+            .as("Expected exception when organisation isn't found in map")
+            .isThrownBy(() -> subject.organisation(element, organisations));
     }
 
-    public void testOrganisationByIdFindsOrganisationsPresent() throws Exception {
+    @Test
+    void organisationByIdFindsOrganisationsPresent() {
         final String idValue = "some id";
         final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
         final Organisation expected = new Organisation(idValue, "name", "url");
         expected.storeIn(map);
-        assertEquals("Expected organisation with matching ID to be found", expected,
-                subject.organisation(
-                        new Element("by-organisation").setAttribute("id", idValue), 
-                        Collections.unmodifiableMap(map)));
+        assertThat(subject.organisation(
+                new Element("by-organisation").setAttribute("id", idValue),
+                Collections.unmodifiableMap(map)))
+            .as("Expected organisation with matching ID to be found")
+            .isEqualTo(expected);
     }
 
-    public void testByOrganisationBuildsFromOrganisationAndElementWith3ChildResources() throws Exception {
-        checkOrganisationAndElementBuild(3);
+    @ParameterizedTest
+    @ValueSource(ints = {3, 5, 10})
+    void byOrganisationBuildsFromOrganisationAndElementWithChildResources(final int numberOfChildResources) {
+        checkOrganisationAndElementBuild(numberOfChildResources);
     }
 
-
-    public void testByOrganisationBuildsFromOrganisationAndElementWith5ChildResources() throws Exception {
-        checkOrganisationAndElementBuild(5);
-    }
-
-    public void testByOrganisationBuildsFromOrganisationAndElementWith10ChildResources() throws Exception {
-        checkOrganisationAndElementBuild(10);
-    }
-    
-    
     /**
      * @param numberOfChildResources
      */
@@ -133,47 +105,25 @@ public class JDomBuilderByOrganisationTest extends TestCase {
         final String idValue = "some id";
         final Organisation input = new Organisation(idValue, "name", "url");
         final ByOrganisation result = subject.byOrganisation(byOrganisation, input);
-        assertNotNull("Expected builder to build", result);
-        assertNotNull("Expected resources to be built", result.getResources());
-        assertNotNull("Expected organisation to be set", result.getOrganisation());
-        assertEquals("Expected number of resources built matches children", numberOfChildResources, result.getResources().size());
-        assertEquals("Expected organisation to be set to input", input, result.getOrganisation());
+        assertThat(result).as("Expected builder to build").isNotNull();
+        assertThat(result.getResources())
+            .as("Expected number of resources built matches children")
+            .hasSize(numberOfChildResources);
+        assertThat(result.getOrganisation()).as("Expected organisation to be set to input").isEqualTo(input);
     }
 
-    public void testByOrganisationBuildsFromMapAndElementWith1ChildResources() throws Exception {
-        checkElementAndMapBuild(1);
+    @ParameterizedTest
+    @ValueSource(ints = {1, 5, 10})
+    void byOrganisationBuildsFromMapAndElementWithChildResources(final int numberOfChildResources) {
+        checkElementAndMapBuild(numberOfChildResources);
     }
 
-    
-    public void testByOrganisationBuildsFromMapAndElementWith5ChildResources() throws Exception {
-        checkElementAndMapBuild(5);
-    }
-    
-    public void testByOrganisationBuildsFromMapAndElementWith10ChildResources() throws Exception {
-        checkElementAndMapBuild(10);
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 5, 7})
+    void byOrganisationCollectiveWithChildren(final int numberOfChildren) {
+        checkCollectByOrganisations(numberOfChildren);
     }
 
-    public void testByOrganisationCollectiveOneChild()throws Exception {
-        checkCollectByOrganisations(1);
-    }
-
-    public void testByOrganisationCollective2Children()throws Exception {
-        checkCollectByOrganisations(2);
-    }
-
-    public void testByOrganisationCollective5Child()throws Exception {
-        checkCollectByOrganisations(5);
-    }
-
-    public void testByOrganisationCollective3Child()throws Exception {
-        checkCollectByOrganisations(3);
-    }
-    
-    public void testByOrganisationCollective7Child()throws Exception {
-        checkCollectByOrganisations(7);
-    }
-
-    
     /**
      * @param numberOfChildren
      */
@@ -187,37 +137,33 @@ public class JDomBuilderByOrganisationTest extends TestCase {
             new Organisation(nextIdValue, "name" + i, "url").storeIn(map);
         }
         final Collection<ByOrganisation> results = subject.collectByOrganisations(parent, map);
-        assertNotNull("Builder should build something", results);
-        assertEquals("Expected an by-organisation in collection per child", numberOfChildren, results.size());
+        assertThat(results).as("Expected an by-organisation in collection per child").hasSize(numberOfChildren);
     }
-    
-    public void testByOrganisationEmptyCollective()throws Exception {
+
+    @Test
+    void byOrganisationEmptyCollective() {
         final Element parent = new Element("with-license");
         final Organisation input = new Organisation("id", "name", "url");
         final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
         input.storeIn(map);
         final Collection<ByOrganisation> results = subject.collectByOrganisations(parent, map);
-        assertNotNull("Builder should build something", results);
-        assertTrue("No children so expected an empty collection", results.isEmpty());
+        assertThat(results).as("No children so expected an empty collection").isEmpty();
     }
 
-    
-    public void testByOrganisationCollectiveUnmodifiable()throws Exception {
+    @Test
+    void byOrganisationCollectiveUnmodifiable() {
         final Element parent = new Element("with-license");
         final Organisation input = new Organisation("id", "name", "url");
         final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
         input.storeIn(map);
         final Collection<ByOrganisation> results = subject.collectByOrganisations(parent, map);
-        assertNotNull("Builder should build something", results);
-        try {
-            results.clear();
-            fail("Expected collection to be unmodifiable");
-        } catch (UnsupportedOperationException e) {
-            //expected
-        }
+        assertThat(results).as("Builder should build something").isNotNull();
+
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .as("Expected collection to be unmodifiable")
+            .isThrownBy(results::clear);
     }
 
-    
     /**
      * @param numberOfChildResources
      */
@@ -228,22 +174,19 @@ public class JDomBuilderByOrganisationTest extends TestCase {
         final HashMap<String, Organisation> map = new HashMap<String, Organisation>();
         input.storeIn(map);
         final ByOrganisation result = subject.byOrganisation(byOrganisation, map);
-        assertNotNull("Expected builder to build", result);
-        assertNotNull("Expected resources to be built", result.getResources());
-        assertNotNull("Expected organisation to be set", result.getOrganisation());
-        assertEquals("Expected number of resources built matches children", numberOfChildResources, result.getResources().size());
-        assertEquals("Expected organisation to be set to input", input, result.getOrganisation());
+        assertThat(result).as("Expected builder to build").isNotNull();
+        assertThat(result.getResources())
+            .as("Expected number of resources built matches children")
+            .hasSize(numberOfChildResources);
+        assertThat(result.getOrganisation()).as("Expected organisation to be set to input").isEqualTo(input);
     }
-    
-    
-    
+
     /**
      * @param numberOfResources
      */
     private void checkCollectResourcesNumbered(final int numberOfResources) {
         final Collection<Resource> results = subject.collectResources(withChildResources(numberOfResources));
-        assertNotNull("Expected empty collection to be returned", results);
-        assertEquals("Expected collection to be empty", numberOfResources, results.size());
+        assertThat(results).as("Expected one resource per child").hasSize(numberOfResources);
     }
 
     /**

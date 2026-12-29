@@ -18,30 +18,32 @@
  */
 package org.apache.creadur.whisker.app;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class TestConfigurationBuilder extends TestCase {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class TestConfigurationBuilder {
 
     ConfigurationBuilder subject;
 
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         subject = ConfigurationBuilder.aConfiguration();
     }
 
-
-    public void testWithNoSourceURLsInLicense() {
-        assertFalse(subject.noSourceURLsInLicense().build().includeSourceURLsInLicense());
+    @Test
+    void withNoSourceURLsInLicense() {
+        assertThat(subject.noSourceURLsInLicense().build().includeSourceURLsInLicense()).isFalse();
     }
 
-    public void testSourceURLsInLicenseDefault() {
-        assertTrue(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense());
+    @Test
+    void sourceURLsInLicenseDefault() {
+        assertThat(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense()).isTrue();
     }
 
-
-    public void testWithSourceURLsInLicense() {
-        assertTrue(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense());
+    @Test
+    void withSourceURLsInLicense() {
+        assertThat(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense()).isTrue();
     }
-
 }

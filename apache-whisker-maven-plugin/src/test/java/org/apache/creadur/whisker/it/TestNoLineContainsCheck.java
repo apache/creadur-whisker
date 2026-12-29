@@ -18,50 +18,57 @@
  */
 package org.apache.creadur.whisker.it;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class TestNoLineContainsCheck extends TestCase {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class TestNoLineContainsCheck {
 
     private static final String CHECKED_FOR_VALUE = "some value";
 
     NoLineContainsCheck subject;
     Results results;
 
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         subject = new NoLineContainsCheck(CHECKED_FOR_VALUE);
         results = new Results();
     }
 
-    public void testNullLine() {
+    @Test
+    void nullLine() {
         subject.check(null);
-        assertTrue(subject.hasPassed());
+        assertThat(subject.hasPassed()).isTrue();
         subject.report(results);
-        assertFalse(results.hasFailed());
-        assertNull(results.collate());
+        assertThat(results.hasFailed()).isFalse();
+        assertThat(results.collate()).isNull();
     }
 
-    public void testDifferentLine() {
+    @Test
+    void differentLine() {
         subject.check("something different");
-        assertTrue(subject.hasPassed());
+        assertThat(subject.hasPassed()).isTrue();
         subject.report(results);
-        assertFalse(results.hasFailed());
-        assertNull(results.collate());
+        assertThat(results.hasFailed()).isFalse();
+        assertThat(results.collate()).isNull();
     }
 
-    public void testSameLine() {
+    @Test
+    void sameLine() {
         subject.check(CHECKED_FOR_VALUE);
-        assertFalse(subject.hasPassed());
+        assertThat(subject.hasPassed()).isFalse();
         subject.report(results);
-        assertTrue(results.hasFailed());
-        assertTrue(results.collate().contains(NoLineContainsCheck.WARNING + CHECKED_FOR_VALUE));
+        assertThat(results.hasFailed()).isTrue();
+        assertThat(results.collate()).contains(NoLineContainsCheck.WARNING + CHECKED_FOR_VALUE);
     }
 
-    public void testLineContainingText() {
+    @Test
+    void lineContainingText() {
         subject.check("prefix " + CHECKED_FOR_VALUE + " suffix");
-        assertFalse(subject.hasPassed());
+        assertThat(subject.hasPassed()).isFalse();
         subject.report(results);
-        assertTrue(results.hasFailed());
-        assertTrue(results.collate().contains(NoLineContainsCheck.WARNING + CHECKED_FOR_VALUE));
+        assertThat(results.hasFailed()).isTrue();
+        assertThat(results.collate()).contains(NoLineContainsCheck.WARNING + CHECKED_FOR_VALUE);
     }
-
 }

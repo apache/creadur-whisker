@@ -14,88 +14,80 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
 import org.apache.creadur.whisker.model.Resource;
 
-import junit.framework.TestCase;
 import org.jdom2.Element;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-/**
- * 
- */
-public class JDomBuilderResourceTest extends TestCase {
+class JDomBuilderResourceTest {
 
     private JDomBuilder subject;
-    
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+
+    @BeforeEach
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testBuildResourceWithNameNoticeAndSourceTrimsSpacesBeforeValue() throws Exception {
-        checkResourceBuild(" name", "name", 
+    @Test
+    void buildResourceWithNameNoticeAndSourceTrimsSpacesBeforeValue() {
+        checkResourceBuild(" name", "name",
                 "  notice", "notice",
-                "   source", "source");        
+                "   source", "source");
     }
 
-
-    public void testBuildResourceWithNameNoticeAndSourceTrimsSpaces() throws Exception {        
-        checkResourceBuild(" name   ", "name", 
+    @Test
+    void buildResourceWithNameNoticeAndSourceTrimsSpaces() {
+        checkResourceBuild(" name   ", "name",
                 "  notice    ", "notice", "  " +
-                "   source   ", "source");   
-        
+                "   source   ", "source");
     }
 
-
-    public void testBuildResourceWithNameNoticeAndSourceTrimsSpacesAfterValue() throws Exception {
-        checkResourceBuild("name   ", "name", 
+    @Test
+    void buildResourceWithNameNoticeAndSourceTrimsSpacesAfterValue() {
+        checkResourceBuild("name   ", "name",
                 "notice    ", "notice", "  " +
-                "source   ", "source");  
+                "source   ", "source");
     }
 
-
-    public void testBuildResourceWithNameNoticeAndSourceTrimsWithSpacesInValue() throws Exception {
-        checkResourceBuild(" n  ame   ", "n  ame", 
+    @Test
+    void buildResourceWithNameNoticeAndSourceTrimsWithSpacesInValue() {
+        checkResourceBuild(" n  ame   ", "n  ame",
                 "  not ic e    ", "not ic e", "  " +
-                "sour  ce   ", "sour  ce");  
+                "sour  ce   ", "sour  ce");
     }
 
-    public void testBuildResourceWithNameNoticeAndSourceSpacesInVaule() throws Exception {
-        checkResourceBuildWithoutSurroundingSpace("a name", "a notice", "some source");
-    }
-    
-    public void testBuildResourceWithNameNoticeAndSourceLowers() throws Exception {
-        checkResourceBuildWithoutSurroundingSpace("name", "notice", "source");
-    }
-
-    public void testBuildResourceWithNameNoticeAndSourceCaps() throws Exception {
-        checkResourceBuildWithoutSurroundingSpace("NOTICE", "NOTICE", "SOURCE");
+    @ParameterizedTest
+    @CsvSource({
+        "a name, a notice, some source",
+        "name, notice, source",
+        "NAME, NOTICE, SOURCE"
+    })
+    void buildResourceWithNameNoticeAndSource(final String name, final String notice, final String source) {
+        checkResourceBuildWithoutSurroundingSpace(name, notice, source);
     }
 
-    public void testThrowsIllegalArgumentWhenElementIsNotResource() throws Exception {
-        try {
-            subject.resource(
-                new Element("bogus")
-                    .setAttribute("name", "name")
-                    .setAttribute("notice", "notice")
-                    .setAttribute("source", "source"));
-            fail("Expected IllegalArgument throw when elements is not named 'resource'");  
-        } catch (UnexpectedElementException e) {
-            //expected
-        } catch (Throwable t) {
-            fail("Expected IllegalArgument throw when elements is not named 'resource' but " + t + " was instead");
-        }
+    @Test
+    void throwsIllegalArgumentWhenElementIsNotResource() {
+        final Element element = new Element("bogus")
+            .setAttribute("name", "name")
+            .setAttribute("notice", "notice")
+            .setAttribute("source", "source");
+
+        assertThatExceptionOfType(UnexpectedElementException.class)
+            .as("Expected exception when element is not named 'resource'")
+            .isThrownBy(() -> subject.resource(element));
     }
-    
+
     /**
      * @param nameValue
      * @param noticeValue
@@ -107,7 +99,7 @@ public class JDomBuilderResourceTest extends TestCase {
         final String expectedNameValue = nameValue;
         final String expectedNoticeValue = noticeValue;
         final String expectedSourceValue = sourceValue;
-        
+
         checkResourceBuild(nameValue, expectedNameValue, noticeValue,
                 expectedNoticeValue, sourceValue, expectedSourceValue);
     }
@@ -129,9 +121,9 @@ public class JDomBuilderResourceTest extends TestCase {
                     .setAttribute("name", nameValue)
                     .setAttribute("notice", noticeValue)
                     .setAttribute("source", sourceValue));
-        assertNotNull("Expected builder to build", result);
-        assertEquals("Name value set from xml attribute", expectedNameValue, result.getName());
-        assertEquals("Notice value set from xml attribute", expectedNoticeValue, result.getNoticeId());
-        assertEquals("Source value set from xml attribute", expectedSourceValue, result.getSource());
+        assertThat(result).as("Expected builder to build").isNotNull();
+        assertThat(result.getName()).as("Name value set from xml attribute").isEqualTo(expectedNameValue);
+        assertThat(result.getNoticeId()).as("Notice value set from xml attribute").isEqualTo(expectedNoticeValue);
+        assertThat(result.getSource()).as("Source value set from xml attribute").isEqualTo(expectedSourceValue);
     }
 }

@@ -18,29 +18,30 @@
  */
 package org.apache.creadur.whisker.app.load;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 import org.apache.creadur.whisker.app.StreamableResource;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import static org.junit.Assert.assertNotEquals;
-
-public class TestStreamableResourceFactory extends TestCase {
+class TestStreamableResourceFactory {
 
     StreamableResourceFactory subject;
 
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         subject = new StreamableResourceFactory();
     }
 
-    public void testWhenResourceExistsOnClasspathThisResourceShouldBeStreamed() throws Exception {
-        StreamableResource streamableResource = subject.streamFromResource("junit/framework/TestCase.class");
-        assertNotNull(streamableResource);
+    @Test
+    void whenResourceExistsOnClasspathThisResourceShouldBeStreamed() throws IOException {
+        StreamableResource streamableResource = subject.streamFromResource("org/junit/jupiter/api/Test.class");
+        assertThat(streamableResource).isNotNull();
         try(InputStream in = streamableResource.open()) {
-            assertNotEquals(-1, in.read());
+            assertThat(in.read()).isNotEqualTo(-1);
         }
     }
 }

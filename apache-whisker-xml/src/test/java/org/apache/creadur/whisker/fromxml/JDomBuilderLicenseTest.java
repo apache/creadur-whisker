@@ -14,39 +14,37 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
 
-import org.apache.creadur.whisker.model.License;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import junit.framework.TestCase;
+import org.apache.creadur.whisker.model.License;
+import org.apache.creadur.whisker.model.LicenseTemplateException;
+
 import org.jdom2.CDATA;
 import org.jdom2.Element;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * 
- */
-public class JDomBuilderLicenseTest extends TestCase {
+class JDomBuilderLicenseTest {
 
     private JDomBuilder subject;
-    
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+
+    @BeforeEach
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-    
-    public void testLicenseWithNameUrl() throws Exception {
+    @Test
+    void licenseWithNameUrl() {
         checkSetNameUrlId("a name", "some url", "some id");
         checkSetNameUrlId("name", "url", "id");
         checkSetNameUrlId("NAME", "URL", "ID");
-        checkSetNameUrlId("a name", "  some url  ", "  some id  ");        
+        checkSetNameUrlId("a name", "  some url  ", "  some id  ");
     }
 
     /**
@@ -60,39 +58,38 @@ public class JDomBuilderLicenseTest extends TestCase {
                     .setAttribute("name", nameValue)
                     .setAttribute("url", urlValue)
                     .setAttribute("id", idValue));
-        assertNotNull("Builder should build", result);
-        assertEquals("Set id", idValue, result.getId());
-        assertEquals("Set url", urlValue, result.getURL());
-        assertEquals("Set name", nameValue, result.getName());
-    }
-    
-    public void testLicenseRequiresSourceTrue() throws Exception {
-        assertTrue("Expected required source to be set", licenseWithSource("yes").isSourceRequired());
-    }
-    
-    public void testLicenseRequiresSourceTrueAllCaps() throws Exception {
-        assertTrue("Expected required source to be set even when yes is in all caps case. This is against the schema.", 
-                licenseWithSource("YES").isSourceRequired());
-    }
-    
-    public void testLicenseRequiresSourceTrueMixedCase() throws Exception {
-        assertTrue("Expected required source to be set even when yes is in mixed case. This is against the schema.", 
-                licenseWithSource("Yes").isSourceRequired());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getId()).as("Set id").isEqualTo(idValue);
+        assertThat(result.getURL()).as("Set url").isEqualTo(urlValue);
+        assertThat(result.getName()).as("Set name").isEqualTo(nameValue);
     }
 
-    public void testLicenseRequiresSourceFalse() throws Exception {
-        assertFalse("Expected required source to be set", licenseWithSource("no").isSourceRequired());
+    /**
+     * Only lower case is allowed by the schema, but any case is accepted.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"yes", "YES", "Yes"})
+    void licenseRequiresSourceTrue(final String requiresSource) {
+        assertThat(licenseWithSource(requiresSource).isSourceRequired())
+            .as("Expected required source to be set regardless of case")
+            .isTrue();
     }
-    
-    public void testLicenseRequiresSourceDefault() throws Exception {
+
+    @Test
+    void licenseRequiresSourceFalse() {
+        assertThat(licenseWithSource("no").isSourceRequired()).as("Expected required source not to be set").isFalse();
+    }
+
+    @Test
+    void licenseRequiresSourceDefault() {
         final License result = subject.license(new Element("license")
             .setAttribute("name", "name Value")
             .setAttribute("url", "urlValue")
             .setAttribute("id", "idValue"));
-        assertNotNull("Builder should build", result);
-        assertFalse("Expected to default to false", result.isSourceRequired());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.isSourceRequired()).as("Expected to default to false").isFalse();
     }
-    
+
     /**
      * @param requireSourceValue
      * @return
@@ -103,35 +100,39 @@ public class JDomBuilderLicenseTest extends TestCase {
             .setAttribute("url", "urlValue")
             .setAttribute("id", "idValue")
             .setAttribute("requires-source", requireSourceValue));
-        assertNotNull("Builder should build", result);
+        assertThat(result).as("Builder should build").isNotNull();
         return result;
     }
-    
-    public void testLicenseNoParameters() throws Exception {
+
+    @Test
+    void licenseNoParameters() {
         final License result = subject.license(new Element("license")
             .setAttribute("name", "name Value")
             .setAttribute("url", "urlValue")
             .setAttribute("id", "idValue")
             .setContent(new Element("template")));
-        assertNotNull("Builder should build", result);
-        assertNotNull("Builder should always set parameters even when empty", result.getExpectedParameters());
-        assertTrue("No parameters in template so collection should be empty", result.getExpectedParameters().isEmpty());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getExpectedParameters())
+            .as("No parameters in template so collection should be empty")
+            .isEmpty();
     }
 
-    public void testLicenseOneParameter() throws Exception {
+    @Test
+    void licenseOneParameter() {
         final String parameterName = "whatever";
         final License result = subject.license(new Element("license")
             .setAttribute("name", "name Value")
             .setAttribute("url", "urlValue")
             .setAttribute("id", "idValue")
             .setContent(new Element("template").setContent(new Element("parameter-name").setContent(new CDATA(parameterName)))));
-        assertNotNull("Builder should build", result);
-        assertNotNull("Builder should always set parameters even when empty", result.getExpectedParameters());
-        assertEquals("One parameters in template", 1, result.getExpectedParameters().size());
-        assertEquals("Parameter name should be set from xml", parameterName, result.getExpectedParameters().iterator().next());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getExpectedParameters())
+            .as("Parameter name should be set from xml")
+            .containsExactly(parameterName);
     }
 
-    public void testLicenseTwoParameters() throws Exception {
+    @Test
+    void licenseTwoParameters() {
         final String parameterName = "whatever";
         final License result = subject.license(new Element("license")
             .setAttribute("name", "name Value")
@@ -141,21 +142,19 @@ public class JDomBuilderLicenseTest extends TestCase {
                 .addContent(new Element("parameter-name").setContent(new CDATA(parameterName)))
                 .addContent(new Element("parameter-name").setContent(new CDATA(parameterName + "2")))
                 ));
-        assertNotNull("Builder should build", result);
-        assertNotNull("Builder should always set parameters even when empty", result.getExpectedParameters());
-        assertEquals("One parameters in template", 2, result.getExpectedParameters().size());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getExpectedParameters()).as("Two parameters in template").hasSize(2);
     }
 
-    
-    public void testLicenseBaseText() throws Exception {
+    @Test
+    void licenseBaseText() throws LicenseTemplateException {
         final String text = "Some text";
         final License result = subject.license(new Element("license")
             .setAttribute("name", "name Value")
             .setAttribute("url", "urlValue")
             .setAttribute("id", "idValue")
             .setContent(new Element("text").setContent(new CDATA(text))));
-        assertNotNull("Builder should build", result);
-        assertEquals("Expected base text to be set", text, result.getText());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getText()).as("Expected base text to be set").isEqualTo(text);
     }
-
 }

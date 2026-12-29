@@ -27,11 +27,9 @@ public class WithLicenseBuilderForTesting {
     public static final String A_COPYRIGHT_NOTICE = "copyright (c) 2525 someone";
 
     License license = new LicenseBuilderForTesting().build();
-    @SuppressWarnings("unchecked")
-    Collection<ByOrganisation> organisations = Collections.EMPTY_LIST;
+    Collection<ByOrganisation> organisations = Collections.emptyList();
     String copyrightNotice = null;
-    @SuppressWarnings("unchecked")
-    Map<String, String> parameters = Collections.EMPTY_MAP;
+    Map<String, String> parameters = Collections.emptyMap();
 
     public WithLicenseBuilderForTesting withCopyrightNotice(String copyrightNotice) {
         this.copyrightNotice = copyrightNotice;

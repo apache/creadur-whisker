@@ -27,7 +27,8 @@ import org.apache.creadur.whisker.app.out.WriteResultsIntoDirectoryFactory;
 import org.apache.creadur.whisker.out.velocity.LoggingVelocityEngine;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugins.annotations.*;
+import org.apache.maven.plugins.annotations.Mojo;
+import org.apache.maven.plugins.annotations.Parameter;
 
 /**
  * Generates licensing related materials such as LICENSE and NOTICE documents

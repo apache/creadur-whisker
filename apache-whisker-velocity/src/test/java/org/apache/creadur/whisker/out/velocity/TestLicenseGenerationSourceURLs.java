@@ -19,52 +19,42 @@
 package org.apache.creadur.whisker.out.velocity;
 
 import static org.apache.creadur.whisker.app.ConfigurationBuilder.aConfiguration;
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.creadur.whisker.app.Result;
 import org.apache.creadur.whisker.model.Descriptor;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestLicenseGenerationSourceURLs extends TestCase {
+class TestLicenseGenerationSourceURLs {
 
     StringResultWriterFactory writerFactory;
     LoggingVelocityEngine subject;
     DescriptorBuilderForTesting builder;
     Descriptor work;
 
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         writerFactory = new StringResultWriterFactory();
         subject = new LoggingVelocityEngine();
         builder = new DescriptorBuilderForTesting().withSourceURL();
         work = builder.withPrimaryLicenseAndThirdPartyOrgInDirectory(".").build();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testNoSourceUrlsConfiguration() throws Exception {
+    @Test
+    void noSourceUrlsConfiguration() throws Exception {
         subject.generate(work, writerFactory, aConfiguration().noSourceURLsInLicense().build());
-        assertFalse(failureMessage(), outputContainsSourceUrl());
-
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect no source URL when configured without source URLs")
+            .doesNotContain(builder.sourceUrl);
     }
 
-    private boolean outputContainsSourceUrl() {
-        return StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                builder.sourceUrl);
-    }
-
-    private String failureMessage() {
-        return "Expect information when third party contents present: " + writerFactory.firstOutputFor(Result.LICENSE);
-    }
-
-    public void testWithSourceUrlsConfiguration() throws Exception {
+    @Test
+    void withSourceUrlsConfiguration() throws Exception {
         subject.generate(work, writerFactory, aConfiguration().withSourceURLsInLicense().build());
 
-        assertTrue(failureMessage(), outputContainsSourceUrl());
-
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect source URL when third party contents present")
+            .contains(builder.sourceUrl);
     }
 }

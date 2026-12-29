@@ -31,6 +31,20 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-bom</artifactId>
+        <version>${assertj.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
         <groupId>org.apache.maven.skins</groupId>
         <artifactId>maven-fluido-skin</artifactId>
         <version>2.1.0</version>
@@ -102,18 +116,6 @@
         <artifactId>commons-collections4</artifactId>
         <version>4.6.0</version>
       </dependency>
-      <dependency>
-        <groupId>junit</groupId>
-        <artifactId>junit</artifactId>
-        <version>${junit.version}</version>
-        <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.jmock</groupId>
-        <artifactId>jmock-junit3</artifactId>
-        <version>2.13.1</version>
-        <scope>test</scope>
-      </dependency>
     </dependencies>
   </dependencyManagement>
   <modules>
@@ -133,7 +135,9 @@
     <target.jdk>1.8</target.jdk>
     <!-- taken from https://maven.apache.org/guides/mini/guide-reproducible-builds.html, updated by maven-release-plugin -->
     <project.build.outputTimestamp>2022-10-22T23:25:45Z</project.build.outputTimestamp>
-    <junit.version>4.13.2</junit.version>
+    <!-- jUnit 5.x and assertJ 3.x are the last versions that run with Java 8 -->
+    <junit.version>5.14.5</junit.version>
+    <assertj.version>3.27.7</assertj.version>
     <!-- This is the version of Maven required to use the Maven Plugin for this project -->
     <mavenVersion>3.0.5</mavenVersion>
     <maven.compiler.source>${target.jdk}</maven.compiler.source>
@@ -179,6 +183,9 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
         <version>3.12.0</version>
+        <configuration>
+          <additionalOptions>-package</additionalOptions>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -302,6 +309,16 @@
       <artifactId>log4j-core</artifactId>
       <version>${log4j2.version}</version>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
   <build>

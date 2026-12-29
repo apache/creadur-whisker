@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,9 +30,9 @@ import org.apache.creadur.whisker.app.Result;
 import org.apache.creadur.whisker.app.ResultWriterFactory;
 
 public class StringResultWriterFactory implements ResultWriterFactory {
-    
-    Map<Result, List<StringWriter>> results = new HashMap<Result, List<StringWriter>>();
-    
+
+    Map<Result, List<StringWriter>> results = new EnumMap<>(Result.class);
+
     public StringResultWriterFactory() {
         for (Result result: Result.values()) {
             results.put(result, new ArrayList<StringWriter>());
@@ -44,11 +44,11 @@ public class StringResultWriterFactory implements ResultWriterFactory {
         results.get(result).add(writer);
         return writer;
     }
-    
+
     public int requestsFor(Result result) {
         return results.get(result).size();
     }
-    
+
     public String firstOutputFor(Result result) {
         return results.get(result).get(0).toString();
     }

@@ -18,7 +18,8 @@
  */
 package org.apache.creadur.whisker.it;
 
-import static org.apache.creadur.whisker.it.Not.*;
+import static org.apache.creadur.whisker.it.Not.isNotNull;
+import static org.apache.creadur.whisker.it.Not.not;
 
 public class NoLineContainsCheck implements Check {
 

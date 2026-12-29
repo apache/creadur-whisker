@@ -17,7 +17,7 @@
  * under the License. 
  */
 
-import java.io.*;
+import java.io.File;
 
 try {
     File license = new File(basedir, "target/LICENSE");

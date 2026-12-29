@@ -19,7 +19,8 @@
 package org.apache.creadur.whisker.it;
 
 import static org.apache.creadur.whisker.it.Not.not;
-import static org.apache.creadur.whisker.it.CheckHelpers.*;
+import static org.apache.creadur.whisker.it.CheckHelpers.aLineContainsEither;
+import static org.apache.creadur.whisker.it.CheckHelpers.containsBothLines;
 
 import java.io.File;
 

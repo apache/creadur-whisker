@@ -18,36 +18,36 @@
  */
 package org.apache.creadur.whisker.app;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class TestWhisker extends TestCase {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class TestWhisker {
 
     Whisker subject;
 
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         subject = new Whisker();
     }
 
-    public void testSetNullLicenseConfiguration() {
-        assertEquals(
-                subject.setLicenseConfiguration(null).getLicenseConfiguration(),
-                LicenseConfiguration.DEFAULT_LICENSE_CONFIGURATION);
+    @Test
+    void setNullLicenseConfiguration() {
+        assertThat(subject.setLicenseConfiguration(null).getLicenseConfiguration()).isEqualTo(LicenseConfiguration.DEFAULT_LICENSE_CONFIGURATION);
     }
 
-    public void testMinimalLicenseConfigurationConfiguresNoSourceUrls() {
-        assertFalse(
-                subject
-                    .setLicenseConfiguration(LicenseConfiguration.MINIMAL)
-                    .configuration().includeSourceURLsInLicense());
+    @Test
+    void minimalLicenseConfigurationConfiguresNoSourceUrls() {
+        assertThat(subject
+                .setLicenseConfiguration(LicenseConfiguration.MINIMAL)
+                .configuration().includeSourceURLsInLicense()).isFalse();
     }
 
-    public void testIncludeSourceUrlsLicenseConfigurationConfiguresNoSourceUrls() {
-        assertTrue(
-                subject
-                    .setLicenseConfiguration(LicenseConfiguration.INCLUDE_SOURCE_URLS)
-                    .configuration().includeSourceURLsInLicense());
+    @Test
+    void includeSourceUrlsLicenseConfigurationConfiguresNoSourceUrls() {
+        assertThat(subject
+                .setLicenseConfiguration(LicenseConfiguration.INCLUDE_SOURCE_URLS)
+                .configuration().includeSourceURLsInLicense()).isTrue();
     }
-
 }

@@ -18,42 +18,41 @@
  */
 package org.apache.creadur.whisker.model;
 
-import junit.framework.TestCase;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class TestDescriptorPrimaryOnly extends TestCase {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class TestDescriptorPrimaryOnly {
 
     DescriptorBuilderForTesting builder;
     Descriptor subject;
 
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         builder = new DescriptorBuilderForTesting();
         builder.withThirdParty().withDirectory(".");
     }
 
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testIsPrimaryOnlyWithThirdPartyResources() throws Exception {
+    @Test
+    void isPrimaryOnlyWithThirdPartyResources() {
         subject = builder.build();
         builder.withThirdPartyDirectory("lib");
-        assertFalse("Work is not primary only when third party resources exist.", subject.isPrimaryOnly());
+        assertThat(subject.isPrimaryOnly()).as("Work is not primary only when third party resources exist.").isFalse();
     }
 
-    public void testIsPrimaryOnlyWithoutThirdPartyResources() throws Exception {
+    @Test
+    void isPrimaryOnlyWithoutThirdPartyResources() {
         subject = builder.build();
-        assertTrue("Work is primary only when no third party resources exist.",
-                subject.isPrimaryOnly());
+        assertThat(subject.isPrimaryOnly()).as("Work is primary only when no third party resources exist.").isTrue();
     }
 
-    public void testIsPrimaryOnlyWithoutResources() throws Exception {
+    @Test
+    void isPrimaryOnlyWithoutResources() {
         subject = builder.build();
 
         builder.contents.clear();
 
-        assertTrue("Work is primary only when no third party resources exist.",
-                subject.isPrimaryOnly());
+        assertThat(subject.isPrimaryOnly()).as("Work is primary only when no third party resources exist.").isTrue();
     }
-
 }

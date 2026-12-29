@@ -18,41 +18,32 @@
  */
 package org.apache.creadur.whisker.app.out;
 
-import static org.junit.Assert.assertArrayEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.creadur.whisker.app.Result;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-public class TestWriteResultsIntoDirectoryFactory {
+class TestWriteResultsIntoDirectoryFactory {
 
     private static final String TEXT = "Copyright \u00a9 J\u00fcrgen";
 
-    @Rule
-    public TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    Path folder;
 
-    @Test
-    public void writesUtf8RegardlessOfDefaultCharset() throws IOException {
-        checkWrittenWith("UTF-8");
-    }
-
-    @Test
-    public void writesLatin1RegardlessOfDefaultCharset() throws IOException {
-        checkWrittenWith("ISO-8859-1");
-    }
-
-    private void checkWrittenWith(final String encoding) throws IOException {
-        final File directory = folder.getRoot();
+    @ParameterizedTest
+    @ValueSource(strings = {"UTF-8", "ISO-8859-1"})
+    void writesGivenEncodingRegardlessOfDefaultCharset(final String encoding) throws IOException {
+        final File directory = folder.toFile();
         try (Writer writer = new WriteResultsIntoDirectoryFactory(directory, encoding).writerFor(Result.LICENSE)) {
             writer.write(TEXT);
         }
-        assertArrayEquals(TEXT.getBytes(encoding),
-                Files.readAllBytes(Result.LICENSE.within(directory).toPath()));
+        assertThat(Result.LICENSE.within(directory)).hasBinaryContent(TEXT.getBytes(encoding));
     }
 }

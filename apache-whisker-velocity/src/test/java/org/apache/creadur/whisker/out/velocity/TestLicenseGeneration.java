@@ -18,115 +18,109 @@
  */
 package org.apache.creadur.whisker.out.velocity;
 
-import static org.apache.creadur.whisker.app.ConfigurationBuilder.*;
+import static org.apache.creadur.whisker.app.ConfigurationBuilder.aConfiguration;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import junit.framework.TestCase;
-
-import org.apache.commons.lang3.StringUtils;
 import org.apache.creadur.whisker.app.Result;
 import org.apache.creadur.whisker.model.Descriptor;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestLicenseGeneration extends TestCase {
+class TestLicenseGeneration {
 
     StringResultWriterFactory writerFactory;
     LoggingVelocityEngine subject;
     DescriptorBuilderForTesting builder;
 
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         writerFactory = new StringResultWriterFactory();
         subject = new LoggingVelocityEngine();
         builder = new DescriptorBuilderForTesting();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-
-    public void testThatWhenThereAreNoThirdPartyContentsFooterIsNotShown() throws Exception {
+    @Test
+    void thatWhenThereAreNoThirdPartyContentsFooterIsNotShown() throws Exception {
         Descriptor work = builder.build();
 
         subject.generate(work, writerFactory, aConfiguration().build());
 
-        assertTrue("Check that work is suitable for this test", work.isPrimaryOnly());
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
-        assertEquals("When no third party contents, expect that only the license text is output",
-                builder.getPrimaryLicenseText(),
-                writerFactory.firstOutputFor(Result.LICENSE).trim());
+        assertThat(work.isPrimaryOnly()).as("Check that work is suitable for this test").isTrue();
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE).trim())
+            .as("When no third party contents, expect that only the license text is output")
+            .isEqualTo(builder.getPrimaryLicenseText());
     }
 
-    public void testThatFooterIsShownWhenThereAreThirdPartyContents() throws Exception {
+    @Test
+    void thatFooterIsShownWhenThereAreThirdPartyContents() throws Exception {
         Descriptor work = builder.withPrimaryLicenseAndThirdPartyOrgInDirectory("lib").build();
 
-        assertFalse("Check that work is suitable for this test", work.isPrimaryOnly());
+        assertThat(work.isPrimaryOnly()).as("Check that work is suitable for this test").isFalse();
 
         subject.generate(work, writerFactory, aConfiguration().build());
 
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
-        assertTrue("Expect information when third party contents present: " + writerFactory.firstOutputFor(Result.LICENSE),
-                StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                        "This distribution contains third party resources."));
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect information when third party contents present")
+            .contains("This distribution contains third party resources.");
     }
 
-    public void testSecondaryCopyrightNoticeForPrimaryLicense() throws Exception {
+    @Test
+    void secondaryCopyrightNoticeForPrimaryLicense() throws Exception {
         subject.generate(
                 builder
                 .withSecondaryCopyrightNotice()
                 .withPrimaryCopyrightNotice()
                 .withPrimaryLicenseAndOrgInDirectory("lib").build(), writerFactory, aConfiguration().build());
 
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
-        assertTrue("Expect secondary copyright to be presented: " + writerFactory.firstOutputFor(Result.LICENSE),
-                StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                        builder.getSecondaryCopyright()));
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect secondary copyright to be presented")
+            .contains(builder.getSecondaryCopyright());
         verifyThatResourceNameIsWritten();
-
     }
 
     private void verifyThatResourceNameIsWritten() {
-        assertTrue("Expect resource to be indicated: " + writerFactory.firstOutputFor(Result.LICENSE),
-                StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                        builder.getResourceName()));
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect resource to be indicated")
+            .contains(builder.getResourceName());
     }
 
     private void verifyThatResourceNameIsNotWritten() {
-        assertFalse("Expect resource to be indicated: " + writerFactory.firstOutputFor(Result.LICENSE),
-                StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                        builder.getResourceName()));
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect resource not to be indicated")
+            .doesNotContain(builder.getResourceName());
     }
 
-    public void testPrimaryOrganisationSecondaryLicense() throws Exception {
+    @Test
+    void primaryOrganisationSecondaryLicense() throws Exception {
         subject.generate(
                 builder.withSecondaryLicensePrimaryOrganisationInDirectory("lib").build(),
                 writerFactory, aConfiguration().build());
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
 
         verifyThatResourceNameIsWritten();
-
     }
 
-    public void testIgnorePrimaryOrganisationPrimaryLicense() throws Exception {
+    @Test
+    void ignorePrimaryOrganisationPrimaryLicense() throws Exception {
         subject.generate(
                 builder.withPrimaryLicenseAndOrgInDirectory("lib").build(),
                 writerFactory, aConfiguration().build());
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
         verifyThatResourceNameIsNotWritten();
-
     }
 
-    public void testIgnorePrimaryOrganisationPrimaryLicensePrimaryCopyrightNotice() throws Exception {
+    @Test
+    void ignorePrimaryOrganisationPrimaryLicensePrimaryCopyrightNotice() throws Exception {
         subject.generate(
                 builder
                     .withPrimaryCopyrightNotice()
                     .withPrimaryLicenseAndOrgInDirectory("lib")
                     .build(),
                 writerFactory, aConfiguration().build());
-        assertEquals("Only one request for LICENSE writer", 1, writerFactory.requestsFor(Result.LICENSE));
+        assertThat(writerFactory.requestsFor(Result.LICENSE)).as("Only one request for LICENSE writer").isEqualTo(1);
         verifyThatResourceNameIsNotWritten();
-
     }
-
 }

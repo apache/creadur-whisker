@@ -18,34 +18,33 @@
  */
 package org.apache.creadur.whisker.cli;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.apache.commons.cli.ParseException;
 import org.apache.creadur.whisker.app.Whisker;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import junit.framework.TestCase;
-
-public class TestMain extends TestCase {
+class TestMain {
 
     Main subject;
 
-    @Override
-    protected void setUp() throws Exception {
-       super.setUp();
+    @BeforeEach
+    void setUp() {
        subject = new Main(new Whisker());
     }
 
-    public void testIsHelpHelp() throws Exception {
-        assertTrue(subject.printHelp(args("--help")));
+    @Test
+    void isHelpHelp() throws ParseException {
+        assertThat(subject.printHelp(args("--help"))).isTrue();
     }
 
-    public void testIsGenerateHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--generate")));
-    }
-
-    public void testIsAuditHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--audit")));
-    }
-
-    public void testIsSkeletonHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--skeleton")));
+    @ParameterizedTest
+    @ValueSource(strings = {"--generate", "--audit", "--skeleton"})
+    void isNotHelp(final String option) throws ParseException {
+        assertThat(subject.printHelp(args(option))).isFalse();
     }
 
     private String[] args(String ...strings) {

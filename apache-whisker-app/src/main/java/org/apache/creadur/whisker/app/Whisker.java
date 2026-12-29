@@ -18,8 +18,9 @@
  */
 package org.apache.creadur.whisker.app;
 
-import static org.apache.creadur.whisker.app.LicenseConfiguration.*;
-import static org.apache.creadur.whisker.app.ConfigurationBuilder.*;
+import static org.apache.creadur.whisker.app.LicenseConfiguration.DEFAULT_LICENSE_CONFIGURATION;
+import static org.apache.creadur.whisker.app.LicenseConfiguration.notNull;
+import static org.apache.creadur.whisker.app.ConfigurationBuilder.aConfiguration;
 
 import java.io.IOException;
 import java.io.InputStream;

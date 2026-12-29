@@ -18,36 +18,36 @@
  */
 package org.apache.creadur.whisker.it;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestAllCheck extends TestCase  {
+class TestAllCheck {
 
     Collection<Check> checks;
     Results results;
     AllCheck subject;
 
-
-    protected void setUp() throws Exception {
-        super.setUp();
+    @BeforeEach
+    void setUp() {
         results = new Results();
         checks = new ArrayList<Check>();
     }
 
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-
-    public void testNoChecksPass() {
+    @Test
+    void noChecksPass() {
         subject = new AllCheck(Collections.<Check> emptyList());
         subject.check("a line");
         verifyPass();
     }
 
-    public void testOneCheckFail() {
+    @Test
+    void oneCheckFail() {
         final String value = "some value";
         checks.add(new AnyLineContainsCheck(value));
 
@@ -57,12 +57,13 @@ public class TestAllCheck extends TestCase  {
     }
 
     private void verifyFail() {
-        assertFalse(subject.hasPassed());
+        assertThat(subject.hasPassed()).isFalse();
         subject.report(results);
-        assertTrue(results.hasFailed());
+        assertThat(results.hasFailed()).isTrue();
     }
 
-    public void testOneCheckPass() {
+    @Test
+    void oneCheckPass() {
         final String value = "some value";
         checks.add(new AnyLineContainsCheck(value));
 
@@ -72,12 +73,13 @@ public class TestAllCheck extends TestCase  {
     }
 
     private void verifyPass() {
-        assertTrue(subject.hasPassed());
+        assertThat(subject.hasPassed()).isTrue();
         subject.report(results);
-        assertFalse(results.hasFailed());
+        assertThat(results.hasFailed()).isFalse();
     }
 
-    public void testTwoChecksPass() {
+    @Test
+    void twoChecksPass() {
         final String value = "some value";
         final String anotherValue = "another value";
         checks.add(new AnyLineContainsCheck(value));
@@ -88,7 +90,8 @@ public class TestAllCheck extends TestCase  {
         verifyPass();
     }
 
-    public void testTwoChecksFail() {
+    @Test
+    void twoChecksFail() {
         final String value = "some value";
         final String anotherValue = "another value";
         checks.add(new AnyLineContainsCheck(value));
@@ -98,7 +101,8 @@ public class TestAllCheck extends TestCase  {
         verifyFail();
     }
 
-    public void testTwoChecksWhenOneMatchFailsAllFail() {
+    @Test
+    void twoChecksWhenOneMatchFailsAllFail() {
         final String value = "some value";
         final String anotherValue = "another value";
         checks.add(new AnyLineContainsCheck(value));
@@ -108,5 +112,4 @@ public class TestAllCheck extends TestCase  {
         subject.check(value);
         verifyFail();
     }
-
 }

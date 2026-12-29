@@ -14,9 +14,11 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -28,28 +30,21 @@ import org.apache.creadur.whisker.model.License;
 import org.apache.creadur.whisker.model.Organisation;
 import org.apache.creadur.whisker.model.WithinDirectory;
 
-import junit.framework.TestCase;
 import org.jdom2.Element;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-/**
- * 
- */
-public class JDomBuilderWithDirectoryTest extends TestCase {
+class JDomBuilderWithDirectoryTest {
 
     private JDomBuilder subject;
-    
-    @Override
-    protected void setUp() throws Exception {
-        super.setUp();
+
+    @BeforeEach
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @Override
-    protected void tearDown() throws Exception {
-        super.tearDown();
-    }
-        
-    public void testBuildWithinDirectorySetsLicenses() throws Exception {
+    @Test
+    void buildWithinDirectorySetsLicenses() {
        for(int i=0;i<101;i++) {
            checkWithinLicenses(i);
        }
@@ -61,51 +56,51 @@ public class JDomBuilderWithDirectoryTest extends TestCase {
         final Element element = withLicense(numberOfOrgs, licenses);
         final WithinDirectory result = subject.withinDirectory(
                 element.setAttribute("dir", "a name"), licenses, organisations);
-        assertNotNull("Builder should build", result);
-        assertNotNull("Builder should build licenses", result.getLicenses());
-        assertEquals("Builder should set licenses", numberOfOrgs, result.getLicenses().size());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getLicenses()).as("Builder should set licenses").hasSize(numberOfOrgs);
     }
 
-    @SuppressWarnings("unchecked")
     private Element withLicense(int numberOfLicenses,
             final Map<String, License> licenses) {
         final Element element = new Element("within");
         for (int i=0;i<numberOfLicenses;i++) {
             final String idValue = "id" + i;
             element.addContent(new Element("with-license").setAttribute("id", idValue));
-            new License(false,"", Collections.EMPTY_LIST, idValue, "url" + i, "name" + i).storeIn(licenses);
+            new License(false,"", Collections.emptyList(), idValue, "url" + i, "name" + i).storeIn(licenses);
         }
         return element;
     }
-    
-    public void testBuildWithinDirectorySetsPublicDomain() throws Exception {
+
+    @Test
+    void buildWithinDirectorySetsPublicDomain() {
         for (int i=0;i<101;i++) {
             checkWithinPublicDomain(i);
         }
     }
-    
+
     private void checkWithinPublicDomain(final int numberOfOrgs) {
         final Map<String, License> licenses = new HashMap<String, License>();
         final Map<String, Organisation> organisations = new HashMap<String, Organisation> ();
         final Element element = withPublicDomain(numberOfOrgs, organisations);
         final WithinDirectory result = subject.withinDirectory(
                 element.setAttribute("dir", "a name"), licenses, organisations);
-        assertNotNull("Builder should build", result);
-        assertNotNull("Builder should build public domain", result.getPublicDomain());
-        assertEquals("Builder should set public domain", numberOfOrgs, result.getPublicDomain().size());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getPublicDomain()).as("Builder should set public domain").hasSize(numberOfOrgs);
     }
-    
-    public void testBuildWithinDirectorySetsDirectoryName() throws Exception {
+
+    @Test
+    void buildWithinDirectorySetsDirectoryName() {
         final Map<String, License> licenses = new HashMap<String, License>();
         final Map<String, Organisation> organisations = new HashMap<String, Organisation> ();
         final String expected = "a name";
         final WithinDirectory result = subject.withinDirectory(
                 new Element("within").setAttribute("dir", expected), licenses, organisations);
-        assertNotNull("Builder should build", result);
-        assertEquals("Builder should set name from dir", expected, result.getName());
+        assertThat(result).as("Builder should build").isNotNull();
+        assertThat(result.getName()).as("Builder should set name from dir").isEqualTo(expected);
     }
-    
-    public void testCollectPublicDomainOrgs() throws Exception {
+
+    @Test
+    void collectPublicDomainOrgs() {
         for (int i=0;i<256;i++) {
             checkPublicDomainOrg(i);
         }
@@ -117,8 +112,7 @@ public class JDomBuilderWithDirectoryTest extends TestCase {
         final Collection<ByOrganisation> results = subject.publicDomain(
                 organisations,
                 element);
-        assertNotNull("Expected builder to build", results);
-        assertEquals("Expected one organisation per child of public domain",numberOfOrgs, results.size());
+        assertThat(results).as("Expected one organisation per child of public domain").hasSize(numberOfOrgs);
     }
 
     private Element withPublicDomain(int numberOfOrgs,
@@ -129,7 +123,6 @@ public class JDomBuilderWithDirectoryTest extends TestCase {
             publicDomain.addContent(new Element("by-organisation").setAttribute("id", idValue));
             new Organisation(idValue, "name" + i, "url" + i).storeIn(organisations);
         }
-        final Element element = new Element("within").addContent(publicDomain);
-        return element;
+        return new Element("within").addContent(publicDomain);
     }
 }
