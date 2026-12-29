@@ -14,11 +14,12 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -30,86 +31,74 @@ import org.apache.creadur.whisker.model.Organisation;
 import org.apache.creadur.whisker.model.WithLicense;
 import org.jdom2.CDATA;
 import org.jdom2.Element;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/**
- * 
- */
 class JDomBuilderWithLicenseTest {
 
     private JDomBuilder subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
-
     @Test
-    void licenseFromListThrowsMissingIDWhenEmpty() throws Exception {        
+    void licenseFromListThrowsMissingIDWhenEmpty() {
+        final Element element = new Element("with-license").setAttribute("id", "id");
         final Map<String, License> licenses = new HashMap<String, License>();
-        try {
-            subject.license(new Element("with-license").setAttribute("id", "id"), licenses);
-            fail("Throw an exception when the ID is missing");
-        } catch (MissingIDException e) {
-            // expected
-        }
+
+        assertThatExceptionOfType(MissingIDException.class)
+            .as("Throw an exception when the ID is missing")
+            .isThrownBy(() -> subject.license(element, licenses));
     }
 
     @Test
-    void licenseFromListThrowsMissingIDWhenIDsAreMismatched() throws Exception {        
+    void licenseFromListThrowsMissingIDWhenIDsAreMismatched() {
+        final Element element = new Element("with-license").setAttribute("id", "id");
         final Map<String, License> licenses = new HashMap<String, License>();
         addLicenseTo(licenses, "noise");
-        try {
-            subject.license(new Element("with-license").setAttribute("id", "id"), licenses);
-            fail("Throw an exception when the ID is missing");
-        } catch (MissingIDException e) {
-            // expected
-        }
+
+        assertThatExceptionOfType(MissingIDException.class)
+            .as("Throw an exception when the ID is missing")
+            .isThrownBy(() -> subject.license(element, licenses));
     }
 
     @Test
-    void licenseFromListFindsLicense() throws Exception {
+    void licenseFromListFindsLicense() {
         final String id = "id";
-        
+
         final Map<String, License> licenses = new HashMap<String, License>();
-        @SuppressWarnings("unchecked")
-        final License expected = new License(false, "", Collections.EMPTY_LIST, id, "url", "name");
+        final License expected = new License(false, "", Collections.emptyList(), id, "url", "name");
         expected.storeIn(licenses);
         addLicenseTo(licenses, "noise");
-        
+
         final License output = subject.license(new Element("with-license").setAttribute("id", id), licenses);
-        assertNotNull(output, "Expected builder to build");
-        assertEquals(expected, output, "Expected license to be found");
+        assertThat(output).as("Expected license to be found").isEqualTo(expected);
     }
 
     /**
      * @param licenses
      * @param id
-     * @return 
+     * @return
      */
-    @SuppressWarnings("unchecked")
     private License addLicenseTo(final Map<String, License> licenses,
             final String id) {
-        return new License(false, "", Collections.EMPTY_LIST, id, "noise url", "name").storeIn(licenses);
+        return new License(false, "", Collections.emptyList(), id, "noise url", "name").storeIn(licenses);
     }
 
     @Test
-    void buildLicenseFromElementWithCopyrightNotice() throws Exception {
+    void buildLicenseFromElementWithCopyrightNotice() {
         checkSetCopyrightNotice("Some Copyright Text", "Some Copyright Text");
     }
 
     @Test
-    void buildLicenseFromElementWithCopyrightNoticeTrimSpaces() throws Exception {
+    void buildLicenseFromElementWithCopyrightNoticeTrimSpaces() {
         checkSetCopyrightNotice("  Some Copyright Text  ", "Some Copyright Text");
     }
-    
+
     /**
      * @param copyrightNotice
      * @param expectCopyrightNotice
@@ -125,18 +114,20 @@ class JDomBuilderWithLicenseTest {
                     .setAttribute("id", id)
                     .addContent(new Element("copyright-notice").setContent(new CDATA(copyrightNotice)))
                 , licenses, organisations);
-        assertNotNull(output, "Expected builder to build");
-        assertEquals(expectCopyrightNotice, output.getCopyrightNotice(), "Builder should set copyright notice from xml");
+        assertThat(output).as("Expected builder to build").isNotNull();
+        assertThat(output.getCopyrightNotice())
+            .as("Builder should set copyright notice from xml")
+            .isEqualTo(expectCopyrightNotice);
     }
 
     @Test
-    void buildLicenseFromElementNoCopyrightNoticeNoParameters() throws Exception {
+    void buildLicenseFromElementNoCopyrightNoticeNoParameters() {
         checkWithElementJustId("some id");
         checkWithElementJustId("id");
         checkWithElementJustId("  some id  ");
         checkWithElementJustId("");
     }
-    
+
     /**
      * @param id
      */
@@ -145,57 +136,24 @@ class JDomBuilderWithLicenseTest {
         final Map<String, Organisation> organisations = new HashMap<String, Organisation>();
         final License expected = addLicenseTo(licenses, id);
         final WithLicense output = subject.withLicense(new Element("with-license").setAttribute("id", id), licenses, organisations);
-        assertNotNull(output, "Expected builder to build");
-        assertEquals(expected, output.getLicense(), "Expected builder to find license and set it");
+        assertThat(output).as("Expected builder to build").isNotNull();
+        assertThat(output.getLicense()).as("Expected builder to find license and set it").isEqualTo(expected);
     }
 
-
     @Test
-    void buildLicenseWithParametersIsEmptyWhenNoParameters() throws Exception {
+    void buildLicenseWithParametersIsEmptyWhenNoParameters() {
         final Map<String, String> results = subject.parameters(
                 new Element("with-license")
                 .addContent(new Element("license-parameters")));
-        assertNotNull(results, "Expected builder to build parameters");
-        assertTrue(results.isEmpty(), "When there are no parameters, map should be empty");
+        assertThat(results).as("When there are no parameters, map should be empty").isEmpty();
     }
 
-
-    @Test
-    void buildLicenseWithOneParameter() throws Exception {
-        checkBuildLicenseWithParameters(1);
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4, 7, 11, 101})
+    void buildLicenseWithParameters(final int numberOfParameters) {
+        checkBuildLicenseWithParameters(numberOfParameters);
     }
 
-
-    @Test
-    void buildLicenseWithTwoParameters() throws Exception {
-        checkBuildLicenseWithParameters(2);
-    }
-
-    @Test
-    void buildLicenseWith3Parameters() throws Exception {
-        checkBuildLicenseWithParameters(3);
-    }
-
-    @Test
-    void buildLicenseWith4Parameters() throws Exception {
-        checkBuildLicenseWithParameters(4);
-    }
-
-    @Test
-    void buildLicenseWith7Parameters() throws Exception {
-        checkBuildLicenseWithParameters(7);
-    }
-
-    @Test
-    void buildLicenseWith11Parameters() throws Exception {
-        checkBuildLicenseWithParameters(11);
-    }
-
-    @Test
-    void buildLicenseWith101Parameters() throws Exception {
-        checkBuildLicenseWithParameters(101);
-    }
-    
     /**
      * @param numberOfParameters
      */
@@ -209,23 +167,23 @@ class JDomBuilderWithLicenseTest {
         }
         final Element input = new Element("with-license")
             .addContent(licenseParametersElement);
-        final Map<String, String> results = 
+        final Map<String, String> results =
             subject.parameters(input);
-        assertNotNull(results, "Expected builder to build parameters");
-        assertEquals(numberOfParameters, results.size(), "Expected builder to add one name, value pair per parameter");
+        assertThat(results)
+            .as("Expected builder to add one name, value pair per parameter")
+            .hasSize(numberOfParameters);
         for (int i=0;i<numberOfParameters;i++) {
-            assertEquals(results.get(name(i)), value(i), "Value indexed by name");
+            assertThat(results).as("Value indexed by name").containsEntry(name(i), value(i));
         }
     }
 
     @Test
-    void withLicenseBuildWithParameters() throws Exception {
+    void withLicenseBuildWithParameters() {
         for (int i=0;i<128;i++) {
             checkBuildWithLicenseWithParameters(i);
         }
     }
 
-    
     /**
      * @param numberOfParameters
      */
@@ -243,16 +201,16 @@ class JDomBuilderWithLicenseTest {
         }
         final Element input = new Element("with-license").setAttribute("id", id)
             .addContent(licenseParametersElement);
-        final Map<String, String> results = 
+        final Map<String, String> results =
             subject.withLicense(input, licenses, organisations).getParameters();
-        assertNotNull(results, "Expected builder to build parameters");
-        assertEquals(numberOfParameters, results.size(), "Expected builder to add one name, value pair per parameter");
+        assertThat(results)
+            .as("Expected builder to add one name, value pair per parameter")
+            .hasSize(numberOfParameters);
         for (int i=0;i<numberOfParameters;i++) {
-            assertEquals(results.get(name(i)), value(i), "Value indexed by name");
+            assertThat(results).as("Value indexed by name").containsEntry(name(i), value(i));
         }
     }
 
-    
     /**
      * @param i
      * @return
@@ -270,25 +228,23 @@ class JDomBuilderWithLicenseTest {
     }
 
     @Test
-    void buildLicenseWithParametersThrowsExceptionWhenParameterIsDuplicated() throws Exception {
-        try {
-            subject.parameters(
-                    new Element("with-license")
-                        .addContent(new Element("license-parameters")
-                            .addContent(new Element("parameter")
-                                .addContent(new Element("name").addContent(new CDATA("A parameter name")))
-                                .addContent(new Element("value").addContent(new CDATA("A parameter value"))))
-                            .addContent(new Element("parameter")
-                                .addContent(new Element("name").addContent(new CDATA("A parameter name")))
-                                .addContent(new Element("value").addContent(new CDATA("A parameter value"))))));
-            fail("When element contains duplicate definitions of the same parameter, the build should throw an exception");
-        } catch (DuplicateElementException e) {
-            // expected
-        }
+    void buildLicenseWithParametersThrowsExceptionWhenParameterIsDuplicated() {
+        final Element element = new Element("with-license")
+            .addContent(new Element("license-parameters")
+                .addContent(new Element("parameter")
+                    .addContent(new Element("name").addContent(new CDATA("A parameter name")))
+                    .addContent(new Element("value").addContent(new CDATA("A parameter value"))))
+                .addContent(new Element("parameter")
+                    .addContent(new Element("name").addContent(new CDATA("A parameter name")))
+                    .addContent(new Element("value").addContent(new CDATA("A parameter value")))));
+
+        assertThatExceptionOfType(DuplicateElementException.class)
+            .as("When element contains duplicate definitions of the same parameter, the build should throw an exception")
+            .isThrownBy(() -> subject.parameters(element));
     }
 
     @Test
-    void buildCollectWithLicenses() throws Exception {
+    void buildCollectWithLicenses() {
         for (int i=0; i<256; i++) {
             checkCollectWithLicenses(i);
         }
@@ -302,14 +258,13 @@ class JDomBuilderWithLicenseTest {
         final Map<String, License> licenses = new HashMap<String, License>();
         final Map<String, Organisation> organisations = new HashMap<String, Organisation>();
         final Element parent = new Element("within");
-        
+
         for(int i=0;i<numberOfWithLicenses;i++) {
-            addWithLicense(id + i, licenses, parent);            
+            addWithLicense(id + i, licenses, parent);
         }
-        
+
         final Collection<WithLicense> results = subject.withLicenses(licenses, organisations, parent);
-        assertNotNull(results, "Builder should build");
-        assertEquals(numberOfWithLicenses, results.size(), "Builder should build one with-license for each child");
+        assertThat(results).as("Builder should build one with-license for each child").hasSize(numberOfWithLicenses);
     }
 
     /**

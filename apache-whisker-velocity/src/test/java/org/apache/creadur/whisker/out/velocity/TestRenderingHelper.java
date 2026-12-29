@@ -19,7 +19,7 @@
 package org.apache.creadur.whisker.out.velocity;
 
 import static org.apache.creadur.whisker.app.ConfigurationBuilder.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.creadur.whisker.model.Descriptor;
 import org.apache.creadur.whisker.model.Resource;
@@ -38,7 +38,7 @@ class TestRenderingHelper {
     Descriptor work;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         resourceWithSourceUrl = new Resource("a name", "an:id", A_SOURCE_URL);
         resourceNoSourceUrl = new Resource("a name", "an:id", null);
     }
@@ -47,28 +47,27 @@ class TestRenderingHelper {
     void sourceWithSourceUrlsConfiguration() {
         subject = new RenderingHelper(work,
                 aConfiguration().withSourceURLsInLicense().build());
-        assertEquals(" from " + A_SOURCE_URL, subject.sourceUrl(resourceWithSourceUrl));
+        assertThat(subject.sourceUrl(resourceWithSourceUrl)).isEqualTo(" from " + A_SOURCE_URL);
     }
 
     @Test
     void sourceNoSourceUrlsConfiguration() {
         subject = new RenderingHelper(work,
                 aConfiguration().noSourceURLsInLicense().build());
-        assertEquals("", subject.sourceUrl(resourceWithSourceUrl));
+        assertThat(subject.sourceUrl(resourceWithSourceUrl)).isEmpty();
     }
 
     @Test
     void noSourceWithSourceUrlsConfiguration() {
         subject = new RenderingHelper(work,
                 aConfiguration().withSourceURLsInLicense().build());
-        assertEquals("", subject.sourceUrl(resourceNoSourceUrl));
+        assertThat(subject.sourceUrl(resourceNoSourceUrl)).isEmpty();
     }
 
     @Test
     void noSourceNoSourceUrlsConfiguration() {
         subject = new RenderingHelper(work,
                 aConfiguration().noSourceURLsInLicense().build());
-        assertEquals("", subject.sourceUrl(resourceNoSourceUrl));
+        assertThat(subject.sourceUrl(resourceNoSourceUrl)).isEmpty();
     }
-
 }

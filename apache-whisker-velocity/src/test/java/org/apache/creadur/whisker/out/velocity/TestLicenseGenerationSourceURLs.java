@@ -19,13 +19,10 @@
 package org.apache.creadur.whisker.out.velocity;
 
 import static org.apache.creadur.whisker.app.ConfigurationBuilder.aConfiguration;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.creadur.whisker.app.Result;
 import org.apache.creadur.whisker.model.Descriptor;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,38 +34,27 @@ class TestLicenseGenerationSourceURLs {
     Descriptor work;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         writerFactory = new StringResultWriterFactory();
         subject = new LoggingVelocityEngine();
         builder = new DescriptorBuilderForTesting().withSourceURL();
         work = builder.withPrimaryLicenseAndThirdPartyOrgInDirectory(".").build();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
     @Test
     void noSourceUrlsConfiguration() throws Exception {
         subject.generate(work, writerFactory, aConfiguration().noSourceURLsInLicense().build());
-        assertFalse(outputContainsSourceUrl(), failureMessage());
-
-    }
-
-    private boolean outputContainsSourceUrl() {
-        return StringUtils.contains(writerFactory.firstOutputFor(Result.LICENSE),
-                builder.sourceUrl);
-    }
-
-    private String failureMessage() {
-        return "Expect information when third party contents present: " + writerFactory.firstOutputFor(Result.LICENSE);
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect no source URL when configured without source URLs")
+            .doesNotContain(builder.sourceUrl);
     }
 
     @Test
     void withSourceUrlsConfiguration() throws Exception {
         subject.generate(work, writerFactory, aConfiguration().withSourceURLsInLicense().build());
 
-        assertTrue(outputContainsSourceUrl(), failureMessage());
-
+        assertThat(writerFactory.firstOutputFor(Result.LICENSE))
+            .as("Expect source URL when third party contents present")
+            .contains(builder.sourceUrl);
     }
 }

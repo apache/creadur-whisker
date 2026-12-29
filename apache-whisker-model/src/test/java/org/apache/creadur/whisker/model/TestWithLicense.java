@@ -18,32 +18,23 @@
  */
 package org.apache.creadur.whisker.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestWithLicense {
 
-    @BeforeEach
-    void setUp() throws Exception {
-    }
-
     @Test
     void whenCopyrightNoticeIsNull() {
-        assertFalse(new WithLicenseBuilderForTesting()
-            .withCopyrightNotice(null).build()
-                .hasCopyrightNotice());
+        assertThat(new WithLicenseBuilderForTesting()
+                .withCopyrightNotice(null).build()
+                .hasCopyrightNotice()).isFalse();
     }
-
 
     @Test
     void whenCopyrightNoticeIsNotNull() {
-        assertTrue(new WithLicenseBuilderForTesting()
-            .withCopyrightNotice("some notice").build()
-                .hasCopyrightNotice());
+        assertThat(new WithLicenseBuilderForTesting()
+                .withCopyrightNotice("some notice").build()
+                .hasCopyrightNotice()).isTrue();
     }
-
 }

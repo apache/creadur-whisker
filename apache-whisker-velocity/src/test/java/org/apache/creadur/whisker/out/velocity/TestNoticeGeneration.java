@@ -19,7 +19,7 @@
 package org.apache.creadur.whisker.out.velocity;
 
 import static org.apache.creadur.whisker.app.ConfigurationBuilder.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,7 +32,6 @@ import org.apache.creadur.whisker.model.Descriptor;
 import org.apache.creadur.whisker.model.License;
 import org.apache.creadur.whisker.model.Organisation;
 import org.apache.creadur.whisker.model.WithinDirectory;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -49,14 +48,10 @@ class TestNoticeGeneration {
     Map<String, Organisation> organisations = new HashMap<String, Organisation>();
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         writerFactory = new StringResultWriterFactory();
         subject = new LoggingVelocityEngine();
         primaryLicense.storeIn(licenses);
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
     }
 
     @Test
@@ -67,8 +62,10 @@ class TestNoticeGeneration {
 
         subject.generate(work, writerFactory, aConfiguration().build());
 
-        assertEquals(1, writerFactory.requestsFor(Result.NOTICE), "Only one request for NOTICE writer");
-        assertEquals(primaryNotice, writerFactory.firstOutputFor(Result.NOTICE).trim(), "When no third party notices, expect that only the primary notice is output");
+        assertThat(writerFactory.requestsFor(Result.NOTICE)).as("Only one request for NOTICE writer").isEqualTo(1);
+        assertThat(writerFactory.firstOutputFor(Result.NOTICE).trim())
+            .as("When no third party notices, expect that only the primary notice is output")
+            .isEqualTo(primaryNotice);
     }
 
     @Test
@@ -79,7 +76,6 @@ class TestNoticeGeneration {
 
         subject.generate(work, writerFactory, aConfiguration().build());
 
-        assertEquals(0, writerFactory.requestsFor(Result.NOTICE), "No requests for NOTICE writer");
+        assertThat(writerFactory.requestsFor(Result.NOTICE)).as("No requests for NOTICE writer").isZero();
     }
-
 }

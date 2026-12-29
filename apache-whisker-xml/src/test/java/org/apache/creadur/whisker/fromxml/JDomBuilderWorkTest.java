@@ -14,14 +14,15 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import java.time.Year;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -34,50 +35,37 @@ import org.apache.creadur.whisker.model.WithinDirectory;
 import org.jdom2.CDATA;
 import org.jdom2.Document;
 import org.jdom2.Element;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * 
- */
 class JDomBuilderWorkTest {
 
     private JDomBuilder subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
-
     @Test
-    void mapNoticesIsEmptyWhenDocumentHasNoNotices() throws Exception {
+    void mapNoticesIsEmptyWhenDocumentHasNoNotices() {
         final Map<String, String> results = subject.mapNotices(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Builder should build something");
-        assertTrue(results.isEmpty(), "Should be empty when no licenses present");
+        assertThat(results).as("Should be empty when no licenses present").isEmpty();
     }
 
     @Test
-    void mapNoticesExpectedToBeImmutable() throws Exception {
-        final Map<String, String> results = 
+    void mapNoticesExpectedToBeImmutable() {
+        final Map<String, String> results =
             subject.mapNotices(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Expected builder to build something");
-        try {
-            results.put("whatever", "next");
-            fail("Expected map to be immutable");
-        } catch (UnsupportedOperationException e) {
-            // Expected
-        }
+        assertThat(results).as("Expected builder to build something").isNotNull();
+
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .as("Expected map to be immutable")
+            .isThrownBy(() -> results.put("whatever", "next"));
     }
 
-
     @Test
-    void mapNoticesFindsNoticesDefinedInDocument() throws Exception {
+    void mapNoticesFindsNoticesDefinedInDocument() {
         for (int i=0; i<256; i++) {
             checkMapNoticesWith(i);
         }
@@ -97,37 +85,33 @@ class JDomBuilderWorkTest {
                     new Element("notice").setAttribute("id", combine(baseId, i)).addContent(new CDATA(combine(baseText, i))));
         }
         final Map<String, String> results = subject.mapNotices(in);
-        assertEquals(numberOfLicenses, results.size(), "One license in map for each in the document");
+        assertThat(results).as("One license in map for each in the document").hasSize(numberOfLicenses);
         for (int i=0;i<numberOfLicenses;i++) {
-            final String next = results.get(combine(baseId, i));
-            assertNotNull(next, "Expected organisation to be stored");
-            assertEquals(next, combine(baseText, i), "Expected correct organisation to be stored");
+            assertThat(results).as("Expected correct notice to be stored")
+                .containsEntry(combine(baseId, i), combine(baseText, i));
         }
     }
 
-
     @Test
-    void mapLicensesIsEmptyWhenDocumentHasNoLicenses() throws Exception {
+    void mapLicensesIsEmptyWhenDocumentHasNoLicenses() {
         final Map<String, License> results = subject.mapLicenses(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Builder should build something");
-        assertTrue(results.isEmpty(), "Should be empty when no licenses present");
+        assertThat(results).as("Should be empty when no licenses present").isEmpty();
     }
 
     @Test
-    void mapLicensesExpectedToBeImmutable() throws Exception {
-        final Map<String, License> results = 
+    void mapLicensesExpectedToBeImmutable() {
+        final Map<String, License> results =
             subject.mapLicenses(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Expected builder to build something");
-        try {
-            results.put("whatever", new License(true, "", new ArrayList<String>(), "", "", ""));
-            fail("Expected map to be immutable");
-        } catch (UnsupportedOperationException e) {
-            // Expected
-        }
+        assertThat(results).as("Expected builder to build something").isNotNull();
+        final License value = new License(true, "", new ArrayList<String>(), "", "", "");
+
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .as("Expected map to be immutable")
+            .isThrownBy(() -> results.put("whatever", value));
     }
 
     @Test
-    void mapLicensesFindsLicensesDefinedInDocument() throws Exception {
+    void mapLicensesFindsLicensesDefinedInDocument() {
         for (int i=0; i<256; i++) {
             checkMapLicensesWith(i);
         }
@@ -147,38 +131,35 @@ class JDomBuilderWorkTest {
                     new Element("license").setAttribute("id", combine(baseId, i)).setAttribute("name", combine(baseName, i)));
         }
         final Map<String, License> results = subject.mapLicenses(in);
-        assertEquals(numberOfLicenses, results.size(), "One license in map for each in the document");
+        assertThat(results).as("One license in map for each in the document").hasSize(numberOfLicenses);
         for (int i=0;i<numberOfLicenses;i++) {
             final License next = results.get(combine(baseId, i));
-            assertNotNull(next, "Expected organisation to be stored");
-            assertEquals(next.getName(), combine(baseName, i), "Expected correct organisation to be stored");
-        }
-    }
-
-
-    @Test
-    void mapOrganisationsIsEmptyWhenDocumentHasNoOrganisations() throws Exception {
-        final Map<String, Organisation> results = 
-            subject.mapOrganisations(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Expected builder to build something");
-        assertTrue(results.isEmpty(), "Expected builder to build empty map when document has no documents");
-    }
-
-    @Test
-    void mapOrganisationsExpectedToBeImmutable() throws Exception {
-        final Map<String, Organisation> results = 
-            subject.mapOrganisations(new Document().setRootElement(new Element("manifest")));
-        assertNotNull(results, "Expected builder to build something");
-        try {
-            results.put("whatever", new Organisation("", "", ""));
-            fail("Expected map to be immutable");
-        } catch (UnsupportedOperationException e) {
-            // Expected
+            assertThat(next).as("Expected organisation to be stored").isNotNull();
+            assertThat(next.getName()).as("Expected correct name to be stored").isEqualTo(combine(baseName, i));
         }
     }
 
     @Test
-    void mapOrganisationsFindOrganisationDefinedInDocument() throws Exception {
+    void mapOrganisationsIsEmptyWhenDocumentHasNoOrganisations() {
+        final Map<String, Organisation> results =
+            subject.mapOrganisations(new Document().setRootElement(new Element("manifest")));
+        assertThat(results).as("Expected builder to build empty map when document has no documents").isEmpty();
+    }
+
+    @Test
+    void mapOrganisationsExpectedToBeImmutable() {
+        final Map<String, Organisation> results =
+            subject.mapOrganisations(new Document().setRootElement(new Element("manifest")));
+        assertThat(results).as("Expected builder to build something").isNotNull();
+        final Organisation value = new Organisation("", "", "");
+
+        assertThatExceptionOfType(UnsupportedOperationException.class)
+            .as("Expected map to be immutable")
+            .isThrownBy(() -> results.put("whatever", value));
+    }
+
+    @Test
+    void mapOrganisationsFindOrganisationDefinedInDocument() {
         for (int i=1;i<256;i++) {
             checkMapOrganisationsWith(i);
         }
@@ -198,14 +179,14 @@ class JDomBuilderWorkTest {
                     new Element("organisation").setAttribute("id", combine(baseId, i)).setAttribute("name", combine(baseName, i)));
         }
         final Map<String, Organisation> results = subject.mapOrganisations(in);
-        assertEquals(numberOfOrganisations, results.size(), "One organisation in map for each in the document");
+        assertThat(results).as("One organisation in map for each in the document").hasSize(numberOfOrganisations);
         for (int i=0;i<numberOfOrganisations;i++) {
             final Organisation next = results.get(combine(baseId, i));
-            assertNotNull(next, "Expected organisation to be stored");
-            assertEquals(next.getName(), combine(baseName, i), "Expected correct organisation to be stored");
+            assertThat(next).as("Expected organisation to be stored").isNotNull();
+            assertThat(next.getName()).as("Expected correct name to be stored").isEqualTo(combine(baseName, i));
         }
     }
-    
+
     /**
      * @param base
      * @param i
@@ -214,52 +195,49 @@ class JDomBuilderWorkTest {
     private String combine(String base, int i) {
         return base + i;
     }
-    
+
     /**
      * @param licenses
      * @param id
-     * @return 
+     * @return
      */
-    @SuppressWarnings("unchecked")
     private License addLicenseTo(final Map<String, License> licenses,
             final String id) {
-        return new License(false, "", Collections.EMPTY_LIST, id, "noise url", "name").storeIn(licenses);
+        return new License(false, "", Collections.emptyList(), id, "noise url", "name").storeIn(licenses);
     }
 
     @Test
-    void primaryLicense() throws Exception {
+    void primaryLicense() {
         final String id = "The primary ID";
         final Map<String, License> licenses = new HashMap<String, License> ();
-        @SuppressWarnings("unchecked")
-        final License expected = new License(false, "", Collections.EMPTY_LIST, id, "url", "name");
+        final License expected = new License(false, "", Collections.emptyList(), id, "url", "name");
         expected.storeIn(licenses);
         addLicenseTo(licenses, "noise");
         final License result = subject.primaryLicense(new Document().setRootElement(new Element("manifest").
                 addContent(new Element("primary-license").setAttribute("id", id))), licenses);
-        assertNotNull(result, "Builder should find primary license");
-        assertEquals(expected, result, "Builder should find primary licenser");
+        assertThat(result).as("Builder should find primary licenser").isEqualTo(expected);
     }
 
     @Test
-    void noPrimaryCopyright() throws Exception {
+    void noPrimaryCopyright() {
         final String primaryCopyrightNotice = subject.primaryCopyrightNotice(new Document().setRootElement(new Element("manifest").
                 addContent(new Element("primary-license").setAttribute("id", "The primary ID"))));
-        assertNull(primaryCopyrightNotice, "Builder should only set primary copyright when present");
+        assertThat(primaryCopyrightNotice).as("Builder should only set primary copyright when present").isNull();
     }
 
     @Test
-    void primaryCopyright() throws Exception {
+    void primaryCopyright() {
         final String copyrightNoticeSet = "Some Copyright Claim";
         final String result = subject.primaryCopyrightNotice(new Document().setRootElement(new Element("manifest").
                 addContent(
                         new Element("primary-license").setAttribute("id", "The primary ID")
                         .addContent(
                                 new Element("copyright-notice").addContent(copyrightNoticeSet)))));
-        assertEquals(copyrightNoticeSet, result, "Builder should set primary copyright notice");
+        assertThat(result).as("Builder should set primary copyright notice").isEqualTo(copyrightNoticeSet);
     }
 
     @Test
-    void buildPrimaryCopyright() throws Exception {
+    void buildPrimaryCopyright() {
         final String copyrightNoticeSet = "Some Copyright Claim";
         final String result = subject.build(new Document().setRootElement(
                 new Element("manifest")
@@ -271,76 +249,74 @@ class JDomBuilderWorkTest {
                         .addContent(
                                 new Element("copyright-notice").addContent(copyrightNoticeSet))))
                                 ).getPrimaryCopyrightNotice();
-        assertEquals(copyrightNoticeSet, result, "Builder should set primary copyright notice");
+        assertThat(result).as("Builder should set primary copyright notice").isEqualTo(copyrightNoticeSet);
     }
 
     @Test
-    void throwsMissingIDExceptionWhenPrimaryLicenseMissing() throws Exception {
-        final String id = "The primary ID";
+    void throwsMissingIDExceptionWhenPrimaryLicenseMissing() {
+        final Document document = new Document().setRootElement(new Element("manifest").
+                addContent(new Element("primary-license").setAttribute("id", "The primary ID")));
         final Map<String, License> licenses = new HashMap<String, License> ();
         addLicenseTo(licenses, "noise");
-        try {
-            subject.primaryLicense(new Document().setRootElement(new Element("manifest").
-                addContent(new Element("primary-license").setAttribute("id", id))), licenses);
-            fail();
-        } catch (MissingIDException e) {
-            // expected
-        }
+
+        assertThatExceptionOfType(MissingIDException.class)
+            .as("Expected exception when the primary license is missing")
+            .isThrownBy(() -> subject.primaryLicense(document, licenses));
     }
 
     @Test
-    void primaryNoticeFindsNoticeText() throws Exception {
+    void primaryNoticeFindsNoticeText() {
         final String noticeText = "Some sort of notice";
         final String result = subject.primaryNotice(new Document().setRootElement(
                 new Element("manifest").addContent(
                         new Element("primary-notice").addContent(new CDATA(noticeText)))));
-        assertEquals(noticeText, result, "Expected builder to find the text of the primary notice element");
+        assertThat(result).as("Expected builder to find the text of the primary notice element").isEqualTo(noticeText);
     }
 
     @Test
-    void primaryNoticeIsNullWhenThereIsNoNoticeText() throws Exception {
+    void primaryNoticeIsNullWhenThereIsNoNoticeText() {
         final String result = subject.primaryNotice(new Document().setRootElement(
                 new Element("manifest")));
-        assertNull(result, "When there is no primary notice, expect null");
+        assertThat(result).as("When there is no primary notice, expect null").isNull();
     }
 
     @Test
-    void primaryNoticeSubstitutesYearInNoticeText() throws Exception {
+    void primaryNoticeSubstitutesYearInNoticeText() {
         final String noticeBaseText = "Some sort of notice";
         final String result = subject.primaryNotice(new Document().setRootElement(
                 new Element("manifest").addContent(
                         new Element("primary-notice").addContent(new CDATA(noticeBaseText + "${year}")))));
-        assertEquals(noticeBaseText + Calendar.getInstance().get(Calendar.YEAR), result, "Expected builder to find the text of the primary notice element");
+        assertThat(result)
+            .as("Expected builder to find the text of the primary notice element")
+            .isEqualTo(noticeBaseText + Year.now());
     }
 
     @Test
-    void findPrimaryOrganisationIdReturnsNullWhenOrganisationUnset() throws Exception {
+    void findPrimaryOrganisationIdReturnsNullWhenOrganisationUnset() {
         final String result = subject.primaryOrganisationId(new Document().setRootElement(new Element("manifest")));
-        assertNull(result, "Primary organisation is optional, and null should be returned when unset");
+        assertThat(result).as("Primary organisation is optional, and null should be returned when unset").isNull();
     }
 
     @Test
-    void findPrimaryOrganisationIdWhenSet() throws Exception {
+    void findPrimaryOrganisationIdWhenSet() {
         final String idValue = "An ID value";
         final String result = subject.primaryOrganisationId(
                 new Document().setRootElement(
                         new Element("manifest").addContent(
                                 new Element("primary-organisation").setAttribute("id", idValue))));
-        assertEquals(idValue, result, "When set, builder should find value");
+        assertThat(result).as("When set, builder should find value").isEqualTo(idValue);
     }
 
     @Test
-    void collectContentsReturneEmptyWhenDocumentHasNoContents() throws Exception {
+    void collectContentsReturneEmptyWhenDocumentHasNoContents() {
         final Collection<WithinDirectory> results = subject.collectContents(
                 new Document().setRootElement(new Element("manifest")), new HashMap<String, License>(),
                 new HashMap<String, Organisation>());
-        assertNotNull(results, "Builder should build something");
-        assertTrue(results.isEmpty(), "Collection should be empty when there are no contents");
+        assertThat(results).as("Collection should be empty when there are no contents").isEmpty();
     }
 
-
     @Test
-    void collectDirectoriesDefinedInDocument() throws Exception {
+    void collectDirectoriesDefinedInDocument() {
         for (int i=1;i<256;i++) {
             checkCollectDirectoriesWith(i);
         }
@@ -360,30 +336,28 @@ class JDomBuilderWorkTest {
         }
         final Collection<WithinDirectory> results = subject.collectContents(in, new HashMap<String, License>(),
                 new HashMap<String, Organisation>());
-        assertEquals(numberOfDirectories, results.size(), "One organisation in map for each in the document");
+        assertThat(results).as("One organisation in map for each in the document").hasSize(numberOfDirectories);
         final Collection<String> dirNames = new HashSet<String>();
         for (final WithinDirectory within:results) {
             dirNames.add(within.getName());
         }
         for (int i=0;i<numberOfDirectories;i++) {
-            assertTrue(dirNames.contains(combine(baseDir,i)), "");
+            assertThat(dirNames).contains(combine(baseDir, i));
         }
     }
 
     @Test
-    void collectDirectoriesThrowsDuplicateElementExceptionWhenDirAttributeDuplicated() throws Exception {
+    void collectDirectoriesThrowsDuplicateElementExceptionWhenDirAttributeDuplicated() {
         final String dir = "duplicate/path";
-        try {
-            subject.collectContents(
-                    new Document().setRootElement(
-                            new Element("manifest").addContent(
-                                    new Element("within").setAttribute("dir", dir)).addContent(
-                                            new Element("within").setAttribute("dir", dir))), 
-                    new HashMap<String, License>(),
-                    new HashMap<String, Organisation>());
-            fail("Collect should throw a DuplicateElementException when dir names are not unique");
-        } catch (DuplicateElementException e) {
-            // expected
-        }
+        final Document document = new Document().setRootElement(
+                new Element("manifest")
+                    .addContent(new Element("within").setAttribute("dir", dir))
+                    .addContent(new Element("within").setAttribute("dir", dir)));
+        final Map<String, License> licenses = Collections.emptyMap();
+        final Map<String, Organisation> organisations = Collections.emptyMap();
+
+        assertThatExceptionOfType(DuplicateElementException.class)
+            .as("Collect should throw a DuplicateElementException when dir names are not unique")
+            .isThrownBy(() -> subject.collectContents(document, licenses, organisations));
     }
 }

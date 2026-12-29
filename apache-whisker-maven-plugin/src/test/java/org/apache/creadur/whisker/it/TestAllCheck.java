@@ -18,14 +18,12 @@
  */
 package org.apache.creadur.whisker.it;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,15 +33,10 @@ class TestAllCheck {
     Results results;
     AllCheck subject;
 
-
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         results = new Results();
         checks = new ArrayList<Check>();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
     }
 
     @Test
@@ -64,9 +57,9 @@ class TestAllCheck {
     }
 
     private void verifyFail() {
-        assertFalse(subject.hasPassed());
+        assertThat(subject.hasPassed()).isFalse();
         subject.report(results);
-        assertTrue(results.hasFailed());
+        assertThat(results.hasFailed()).isTrue();
     }
 
     @Test
@@ -80,9 +73,9 @@ class TestAllCheck {
     }
 
     private void verifyPass() {
-        assertTrue(subject.hasPassed());
+        assertThat(subject.hasPassed()).isTrue();
         subject.report(results);
-        assertFalse(results.hasFailed());
+        assertThat(results.hasFailed()).isFalse();
     }
 
     @Test
@@ -119,5 +112,4 @@ class TestAllCheck {
         subject.check(value);
         verifyFail();
     }
-
 }

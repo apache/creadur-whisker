@@ -18,7 +18,7 @@
  */
 package org.apache.creadur.whisker.app;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,31 +28,26 @@ class TestWhisker {
     Whisker subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = new Whisker();
     }
 
     @Test
     void setNullLicenseConfiguration() {
-        assertEquals(
-                LicenseConfiguration.DEFAULT_LICENSE_CONFIGURATION,
-                subject.setLicenseConfiguration(null).getLicenseConfiguration());
+        assertThat(subject.setLicenseConfiguration(null).getLicenseConfiguration()).isEqualTo(LicenseConfiguration.DEFAULT_LICENSE_CONFIGURATION);
     }
 
     @Test
     void minimalLicenseConfigurationConfiguresNoSourceUrls() {
-        assertFalse(
-                subject
-                    .setLicenseConfiguration(LicenseConfiguration.MINIMAL)
-                    .configuration().includeSourceURLsInLicense());
+        assertThat(subject
+                .setLicenseConfiguration(LicenseConfiguration.MINIMAL)
+                .configuration().includeSourceURLsInLicense()).isFalse();
     }
 
     @Test
     void includeSourceUrlsLicenseConfigurationConfiguresNoSourceUrls() {
-        assertTrue(
-                subject
-                    .setLicenseConfiguration(LicenseConfiguration.INCLUDE_SOURCE_URLS)
-                    .configuration().includeSourceURLsInLicense());
+        assertThat(subject
+                .setLicenseConfiguration(LicenseConfiguration.INCLUDE_SOURCE_URLS)
+                .configuration().includeSourceURLsInLicense()).isTrue();
     }
-
 }

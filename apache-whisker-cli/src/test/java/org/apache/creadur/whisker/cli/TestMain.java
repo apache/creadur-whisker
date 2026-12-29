@@ -18,40 +18,33 @@
  */
 package org.apache.creadur.whisker.cli;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import org.apache.commons.cli.ParseException;
 import org.apache.creadur.whisker.app.Whisker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TestMain {
 
     Main subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
        subject = new Main(new Whisker());
     }
 
     @Test
-    void isHelpHelp() throws Exception {
-        assertTrue(subject.printHelp(args("--help")));
+    void isHelpHelp() throws ParseException {
+        assertThat(subject.printHelp(args("--help"))).isTrue();
     }
 
-    @Test
-    void isGenerateHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--generate")));
-    }
-
-    @Test
-    void isAuditHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--audit")));
-    }
-
-    @Test
-    void isSkeletonHelp() throws Exception {
-        assertFalse(subject.printHelp(args("--skeleton")));
+    @ParameterizedTest
+    @ValueSource(strings = {"--generate", "--audit", "--skeleton"})
+    void isNotHelp(final String option) throws ParseException {
+        assertThat(subject.printHelp(args(option))).isFalse();
     }
 
     private String[] args(String ...strings) {

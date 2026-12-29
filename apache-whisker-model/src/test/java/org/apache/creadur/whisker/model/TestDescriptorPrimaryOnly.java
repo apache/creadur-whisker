@@ -18,10 +18,8 @@
  */
 package org.apache.creadur.whisker.model;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -31,37 +29,30 @@ class TestDescriptorPrimaryOnly {
     Descriptor subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         builder = new DescriptorBuilderForTesting();
         builder.withThirdParty().withDirectory(".");
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
     @Test
-    void isPrimaryOnlyWithThirdPartyResources() throws Exception {
+    void isPrimaryOnlyWithThirdPartyResources() {
         subject = builder.build();
         builder.withThirdPartyDirectory("lib");
-        assertFalse(subject.isPrimaryOnly(), "Work is not primary only when third party resources exist.");
+        assertThat(subject.isPrimaryOnly()).as("Work is not primary only when third party resources exist.").isFalse();
     }
 
     @Test
-    void isPrimaryOnlyWithoutThirdPartyResources() throws Exception {
+    void isPrimaryOnlyWithoutThirdPartyResources() {
         subject = builder.build();
-        assertTrue(subject.isPrimaryOnly(),
-                "Work is primary only when no third party resources exist.");
+        assertThat(subject.isPrimaryOnly()).as("Work is primary only when no third party resources exist.").isTrue();
     }
 
     @Test
-    void isPrimaryOnlyWithoutResources() throws Exception {
+    void isPrimaryOnlyWithoutResources() {
         subject = builder.build();
 
         builder.contents.clear();
 
-        assertTrue(subject.isPrimaryOnly(),
-                "Work is primary only when no third party resources exist.");
+        assertThat(subject.isPrimaryOnly()).as("Work is primary only when no third party resources exist.").isTrue();
     }
-
 }

@@ -18,9 +18,8 @@
  */
 package org.apache.creadur.whisker.model;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,19 +29,16 @@ class TestDescriptorOnlyPrimary {
     Descriptor subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         builder = new DescriptorBuilderForTesting();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
     @Test
-    void isOnlyPrimaryWithSubsidaryCopyrightNotice() throws Exception {
+    void isOnlyPrimaryWithSubsidaryCopyrightNotice() {
         builder.withSubsidaryCopyrightNotice().withThirdParty().withDirectory(".");
         subject = builder.build();
-        assertFalse(subject.isOnlyPrimary(builder.contents.iterator().next()),
-                "Work is not only primary when subsidary copyright notices exist.");
+        assertThat(subject.isOnlyPrimary(builder.contents.iterator().next()))
+            .as("Work is not only primary when subsidary copyright notices exist.")
+            .isFalse();
     }
 }

@@ -18,8 +18,7 @@
  */
 package org.apache.creadur.whisker.app;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,25 +28,22 @@ class TestConfigurationBuilder {
     ConfigurationBuilder subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = ConfigurationBuilder.aConfiguration();
     }
 
-
     @Test
     void withNoSourceURLsInLicense() {
-        assertFalse(subject.noSourceURLsInLicense().build().includeSourceURLsInLicense());
+        assertThat(subject.noSourceURLsInLicense().build().includeSourceURLsInLicense()).isFalse();
     }
 
     @Test
     void sourceURLsInLicenseDefault() {
-        assertTrue(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense());
+        assertThat(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense()).isTrue();
     }
-
 
     @Test
     void withSourceURLsInLicense() {
-        assertTrue(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense());
+        assertThat(subject.withSourceURLsInLicense().build().includeSourceURLsInLicense()).isTrue();
     }
-
 }

@@ -14,59 +14,46 @@
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
- * under the License. 
+ * under the License.
  */
 package org.apache.creadur.whisker.fromxml;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.apache.creadur.whisker.model.Organisation;
 
 import org.jdom2.Element;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * 
- */
 class JDomBuilderOrganisationTest {
     private JDomBuilder subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = new JDomBuilder();
     }
 
-    @AfterEach
-    void tearDown() throws Exception {
-    }
-
     @Test
-    void organisationSetsIdNameUrl() throws Exception {
+    void organisationSetsIdNameUrl() {
         final Organisation result = subject.organisation(
                 new Element("organisation")
                 .setAttribute("name", "a name")
                 .setAttribute("url", "an url")
                 .setAttribute("id", "an id"));
-        assertNotNull(result, "Builder should build an organisation");
-        
+        assertThat(result).as("Builder should build an organisation").isNotNull();
     }
 
     @Test
-    void throwIllegalArgumentWhenResourceIsNotOrganisation() throws Exception {
-        try {
-            subject.organisation(
-                new Element("bogus")
-                    .setAttribute("name", "name")
-                    .setAttribute("url", "url")
-                    .setAttribute("id", "id"));
-            fail("Expected IllegalArgument throw when elements is not named 'organisation'");  
-        } catch (UnexpectedElementException e) {
-            //expected
-        } catch (Throwable t) {
-            fail("Expected IllegalArgument throw when elements is not named 'organisation' but " + t + " was instead");
-        }
+    void throwIllegalArgumentWhenResourceIsNotOrganisation() {
+        final Element element = new Element("bogus")
+            .setAttribute("name", "name")
+            .setAttribute("url", "url")
+            .setAttribute("id", "id");
+
+        assertThatExceptionOfType(UnexpectedElementException.class)
+            .as("Expected exception when element is not named 'organisation'")
+            .isThrownBy(() -> subject.organisation(element));
     }
 }

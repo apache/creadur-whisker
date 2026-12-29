@@ -18,8 +18,8 @@
  */
 package org.apache.creadur.whisker.cli;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.apache.commons.cli.AlreadySelectedException;
 import org.apache.commons.cli.ParseException;
@@ -30,6 +30,8 @@ import org.apache.creadur.whisker.app.load.StreamableClassPathResource;
 import org.apache.creadur.whisker.app.load.StreamableFileNameResource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class TestCommandParsing {
 
@@ -38,68 +40,40 @@ class TestCommandParsing {
     private Main subject;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         subject = new Main(new Whisker());
     }
 
-    @Test
-    void generateAndAuditAreMutuallyExclusive() throws Exception {
-        try {
-            subject.configure(
-                args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
-                        longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
-                        longOpt(CommandLineOption.ACT_TO_GENERATE.getLongName())));
+    @ParameterizedTest
+    @CsvSource({
+        "ACT_TO_AUDIT, ACT_TO_GENERATE",
+        "ACT_TO_SKELETON, ACT_TO_GENERATE",
+        "ACT_TO_AUDIT, ACT_TO_SKELETON"
+    })
+    void actsAreMutuallyExclusive(final CommandLineOption act, final CommandLineOption otherAct) {
+        final String[] args = args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
+                longOpt(act.getLongName()),
+                longOpt(otherAct.getLongName()));
 
-            fail("Expected audit and generate to together to throw exception");
-        } catch (AlreadySelectedException e) {
-            // expected
-        }
+        assertThatExceptionOfType(AlreadySelectedException.class)
+            .as("Expected %s together with %s to throw exception", act, otherAct)
+            .isThrownBy(() -> subject.configure(args));
     }
 
     @Test
-    void generateAndSkeletonAreMutuallyExclusive() throws Exception {
-        try {
-            subject.configure(
-                args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
-                        longOpt(CommandLineOption.ACT_TO_SKELETON.getLongName()),
-                        longOpt(CommandLineOption.ACT_TO_GENERATE.getLongName())));
-
-            fail("Expected audit and generate to together to throw exception");
-        } catch (AlreadySelectedException e) {
-            // expected
-        }
-    }
-
-    @Test
-    void skeletonAndAuditAreMutuallyExclusive() throws Exception {
-        try {
-            subject.configure(
-                args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
-                        longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
-                        longOpt(CommandLineOption.ACT_TO_SKELETON.getLongName())));
-
-            fail("Expected audit and generate to together to throw exception");
-        } catch (AlreadySelectedException e) {
-            // expected
-        }
-    }
-
-
-    @Test
-    void setGenerateAct() throws Exception {
+    void setGenerateAct() throws ParseException {
         checkSetActForOption(Act.GENERATE, CommandLineOption.ACT_TO_GENERATE);
     }
 
     @Test
-    void setAuditAct() throws Exception {
+    void setAuditAct() throws ParseException {
         checkSetActForOption(Act.AUDIT, CommandLineOption.ACT_TO_AUDIT);
     }
 
     @Test
-    void setSkeletonAct() throws Exception {
+    void setSkeletonAct() throws ParseException {
         checkSetActForOption(Act.SKELETON, CommandLineOption.ACT_TO_SKELETON);
     }
-
 
     /**
      * @param act
@@ -108,53 +82,55 @@ class TestCommandParsing {
      */
     private void checkSetActForOption(Act act, CommandLineOption option)
             throws ParseException {
-        assertEquals(act, subject.configure(
-                args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
-                        shortOpt(CommandLineOption.SOURCE.getShortName()), "path", longOpt(option.getLongName()))).getAct(), act + " arg should set property on Whisker");
-        assertEquals(act, subject.configure(
-                args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
-                        shortOpt(CommandLineOption.SOURCE.getShortName()), "path", shortOpt(option.getShortName()))).getAct(), act + "Audit arg should set property on Whisker");
+        checkSetActForArg(act, longOpt(option.getLongName()));
+        checkSetActForArg(act, shortOpt(option.getShortName()));
+    }
+
+    private void checkSetActForArg(Act act, String actArg) throws ParseException {
+        final String[] args = args(longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()), "PATH",
+                shortOpt(CommandLineOption.SOURCE.getShortName()), "path", actArg);
+
+        assertThat(subject.configure(args).getAct())
+            .as("%s arg should set property on Whisker", actArg)
+            .isEqualTo(act);
     }
 
     @Test
-    void setSourceByCli() throws Exception {
+    void setSourceByCli() throws ParseException {
         checkSourceWithPath("/some/path");
         checkSourceWithPath("/");
         checkSourceWithPath("relative");
     }
 
     @Test
-    void auditRequiresSource() throws Exception {
-        try {
-            subject.configure(args(
-                    longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
-                    shortOpt(CommandLineOption.LICENSE_DESCRIPTION.getShortName()), "some/path"));
-            fail("Audit requires source");
-        } catch (ParseException e) {
-            // Expected
-        }
+    void auditRequiresSource() {
+        final String[] args = args(
+                longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
+                shortOpt(CommandLineOption.LICENSE_DESCRIPTION.getShortName()), "some/path");
+
+        assertThatExceptionOfType(ParseException.class)
+            .as("Audit requires source")
+            .isThrownBy(() -> subject.configure(args));
     }
 
     /**
      * @param aPath
      */
-    private void checkSourceWithPath(String aPath) throws Exception {
+    private void checkSourceWithPath(String aPath) throws ParseException {
         checkSource(aPath, shortOpt(CommandLineOption.SOURCE.getShortName()));
         checkSource(aPath, longOpt(CommandLineOption.SOURCE.getLongName()));
     }
 
-
     private void checkSource(String aPath, String arg) throws ParseException {
-        assertEquals(aPath,
-                subject.configure(args(arg, aPath,
-                        longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
-                        shortOpt(CommandLineOption.LICENSE_DESCRIPTION.getShortName()), "Whatever/bin")).getSource(),
-                "Source arg should set property on Whisker");
+        assertThat(subject.configure(args(arg, aPath,
+                longOpt(CommandLineOption.ACT_TO_AUDIT.getLongName()),
+                shortOpt(CommandLineOption.LICENSE_DESCRIPTION.getShortName()), "Whatever/bin")).getSource())
+            .as("Source arg should set property on Whisker")
+            .isEqualTo(aPath);
     }
 
-
     @Test
-    void setLicenseDescriptorShortByCLI() throws Exception {
+    void setLicenseDescriptorShortByCLI() throws ParseException {
         exerciseShortLicenseDescriptionWithPath("/some/path");
         exerciseShortLicenseDescriptionWithPath("another/path");
         exerciseShortLicenseDescriptionWithPath("short");
@@ -163,7 +139,7 @@ class TestCommandParsing {
     }
 
     @Test
-    void setLicenseDescriptorLongByCLI() throws Exception {
+    void setLicenseDescriptorLongByCLI() throws ParseException {
         exerciseLongLicenseDescriptionWithPath("/some/path");
         exerciseLongLicenseDescriptionWithPath("another/path");
         exerciseLongLicenseDescriptionWithPath("short");
@@ -174,10 +150,9 @@ class TestCommandParsing {
     /**
      * @param aPath
      */
-    private void exerciseShortLicenseDescriptionWithPath(String aPath) throws Exception {
+    private void exerciseShortLicenseDescriptionWithPath(String aPath) throws ParseException {
         exerciseLicenseDescriptor(aPath, shortOpt(CommandLineOption.LICENSE_DESCRIPTION.getShortName()));
     }
-
 
     /**
      * @param licenseDescriptorShortOpt
@@ -190,10 +165,9 @@ class TestCommandParsing {
     /**
      * @param aPath
      */
-    private void exerciseLongLicenseDescriptionWithPath(String aPath) throws Exception {
+    private void exerciseLongLicenseDescriptionWithPath(String aPath) throws ParseException {
         exerciseLicenseDescriptor(aPath, longOpt(CommandLineOption.LICENSE_DESCRIPTION.getLongName()));
     }
-
 
     /**
      * @param licenseDescriptorLongOpt
@@ -202,7 +176,6 @@ class TestCommandParsing {
     private String longOpt(String licenseDescriptorLongOpt) {
         return LONG_OPT + licenseDescriptorLongOpt;
     }
-
 
     /**
      * @param aPath
@@ -215,9 +188,9 @@ class TestCommandParsing {
                         args(arg, aPath, longOpt(CommandLineOption.ACT_TO_GENERATE.getLongName())))
                             .getLicenseDescriptor();
 
-        assertEquals(aPath,
-                name(streamableResource),
-                "License descriptor arg should set property on Whisker");
+        assertThat(name(streamableResource))
+            .as("License descriptor arg should set property on Whisker")
+            .isEqualTo(aPath);
     }
 
     private String name(final StreamableResource streamableResource) {
