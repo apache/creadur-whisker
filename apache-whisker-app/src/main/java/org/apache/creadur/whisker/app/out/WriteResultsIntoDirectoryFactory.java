@@ -21,9 +21,11 @@ package org.apache.creadur.whisker.app.out;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.file.Files;
 
-import org.apache.commons.io.output.FileWriterWithEncoding;
+import org.apache.commons.io.Charsets;
 import org.apache.creadur.whisker.app.Result;
 import org.apache.creadur.whisker.app.ResultWriterFactory;
 
@@ -62,9 +64,8 @@ public final class WriteResultsIntoDirectoryFactory
     public Writer writerFor(final Result result)
             throws IOException {
         return new BufferedWriter(
-                FileWriterWithEncoding.builder()
-                        .setFile(result.within(directory))
-                        .setCharset(encoding)
-                        .get());
+                new OutputStreamWriter(
+                        Files.newOutputStream(result.within(directory).toPath()),
+                        Charsets.toCharset(encoding)));
     }
 }
