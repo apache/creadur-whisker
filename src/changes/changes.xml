@@ -69,6 +69,10 @@ The <action> type attribute can be: add,update,fix,remove.
       <action issue="WHISKER-32" type="add" dev="pottlinger">
         Adapt download page to comply with current ASF rules, checksums are not downloaded via CDN, but downloads.apache.org directly.
       </action>
+      <action issue="WHISKER-31" type="fix" dev="pottlinger">
+        Fix generation of LICENSE and NOTICE if the platform's default charset differs from the output encoding, which broke Windows builds with JDK 17 and older.
+        Re-enable JDK17 in the GitHub Actions build on Ubuntu and Windows.
+      </action>
       <action issue="WHISKER-30" type="update" dev="pottlinger">
         Migrate all tests to jUnit5 and assertJ assertions, manage both via their BOMs and remove unused jMock/jUnit4 dependencies.
       </action>
