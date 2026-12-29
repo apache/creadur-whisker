@@ -60,14 +60,8 @@ The <action> type attribute can be: add,update,fix,remove.
     </release>
     -->
     <release version="0.2-SNAPSHOT" date="xxxx-yy-zz" description="Current SNAPSHOT - release to be done">
-      <action issue="WHISKER-30" type="update" dev="pottlinger">
-        Migrate all tests to jUnit5 and assertJ assertions, manage both via their BOMs and remove unused jMock/jUnit4 dependencies.
-      </action>
       <action issue="WHISKER-35" type="fix" dev="pottlinger">
         Use Apache Commons Secure XML to handle XML files in a safer manner.
-      </action>
-      <action issue="WHISKER-21" type="add" dev="pottlinger">
-        Integrate Whisker with SonarCloud and test coverage configuration.
       </action>
       <action issue="WHISKER-33" type="add" dev="pottlinger">
         Enable reproducible build and keep a changing timestamp for webpage generation.
@@ -75,14 +69,8 @@ The <action> type attribute can be: add,update,fix,remove.
       <action issue="WHISKER-32" type="add" dev="pottlinger">
         Adapt download page to comply with current ASF rules, checksums are not downloaded via CDN, but downloads.apache.org directly.
       </action>
-      <action issue="WHISKER-26" type="add" dev="pottlinger">
-        Migrate to new doxia 2.x tech stack and improve webpage and add missing Maven documentation and more project reports.
-      </action>
-      <action issue="WHISKER-23" type="add" dev="pottlinger">
-        Add a download page to the current project webpage. As v0.1 is not officially available anymore only the current SNAPSHOT can be downloaded.
-      </action>
-      <action issue="WHISKER-18" type="fix" dev="pottlinger">
-        Migrate to log4j2. Minimal Maven set to >=3.1.0 to benefit from slf4j log bridging to log errors to console by default as before.
+      <action issue="WHISKER-30" type="update" dev="pottlinger">
+        Migrate all tests to jUnit5 and assertJ assertions, manage both via their BOMs and remove unused jMock/jUnit4 dependencies.
       </action>
       <action issue="WHISKER-29" type="add" dev="pottlinger" due-to="clayjohnson">
         Integrate Creadur Whisker into the updated develocity.apache.org instance.
@@ -90,23 +78,35 @@ The <action> type attribute can be: add,update,fix,remove.
       <action issue="WHISKER-27" type="fix" dev="pottlinger">
         Fix build warning and ensure Maven >=3.0.5 is used to build the project.
       </action>
+      <action issue="WHISKER-26" type="add" dev="pottlinger">
+        Migrate to new doxia 2.x tech stack and improve webpage and add missing Maven documentation and more project reports.
+      </action>
+      <action issue="WHISKER-23" type="add" dev="pottlinger">
+        Add a download page to the current project webpage. As v0.1 is not officially available anymore only the current SNAPSHOT can be downloaded.
+      </action>
+      <action issue="WHISKER-22" type="add" dev="pottlinger">
+        Update webpage to not load fonts from GoogleFonts and include privacy link in main menu.
+      </action>
+      <action issue="WHISKER-21" type="add" dev="pottlinger">
+        Integrate Whisker with SonarCloud and test coverage configuration.
+      </action>
       <action issue="WHISKER-20" type="fix" dev="pottlinger">
         Update Jdom to 2.0.6.1 in order to fix CVE CVE-2021-33813.
       </action>
       <action issue="WHISKER-19" type="fix" dev="pottlinger">
         Upgrade Apache commons-io to fix CVE-2021-29425.
       </action>
+      <action issue="WHISKER-18" type="fix" dev="pottlinger">
+        Migrate to log4j2. Minimal Maven set to >=3.1.0 to benefit from slf4j log bridging to log errors to console by default as before.
+      </action>
       <action issue="WHISKER-15" type="fix" dev="pottlinger">
         Upgrade Apache Commons Collections to v3.2.2 to circumvent CVE-2015-8103.
-      </action>
-      <action issue="WHISKER-13" type="fix" dev="dennisl">
-        Fixes error during site generation with Java8 and maven plugin version 3.3.
       </action>
       <action issue="WHISKER-14" type="add" dev="dennisl">
         Change artifactId/goalPrefix of Maven plugin to comply with expected apache-whisker-maven-plugin.
       </action>
-      <action issue="WHISKER-22" type="add" dev="pottlinger">
-        Update webpage to not load fonts from GoogleFonts and include privacy link in main menu.
+      <action issue="WHISKER-13" type="fix" dev="dennisl">
+        Fixes error during site generation with Java8 and maven plugin version 3.3.
       </action>
       <action issue="WHISKER-xx" type="update" dev="pottlinger" due-to="dependabot">
         TODO: before releasing WHISKER-xx: collect all dependabot updates for release 0.2.
