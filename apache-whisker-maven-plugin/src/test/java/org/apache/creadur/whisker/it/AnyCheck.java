@@ -18,8 +18,10 @@
  */
 package org.apache.creadur.whisker.it;
 
-import static org.apache.creadur.whisker.it.CheckHelpers.*;
-import static org.apache.creadur.whisker.it.Not.*;
+import static org.apache.creadur.whisker.it.CheckHelpers.anyPassed;
+import static org.apache.creadur.whisker.it.CheckHelpers.doCheck;
+import static org.apache.creadur.whisker.it.CheckHelpers.to;
+import static org.apache.creadur.whisker.it.Not.not;
 
 import java.util.ArrayList;
 import java.util.Collection;

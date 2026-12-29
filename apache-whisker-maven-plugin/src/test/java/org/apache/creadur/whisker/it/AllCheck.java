@@ -18,7 +18,9 @@
  */
 package org.apache.creadur.whisker.it;
 
-import static org.apache.creadur.whisker.it.CheckHelpers.*;
+import static org.apache.creadur.whisker.it.CheckHelpers.allPassed;
+import static org.apache.creadur.whisker.it.CheckHelpers.doCheck;
+import static org.apache.creadur.whisker.it.CheckHelpers.to;
 
 import java.util.ArrayList;
 import java.util.Collection;

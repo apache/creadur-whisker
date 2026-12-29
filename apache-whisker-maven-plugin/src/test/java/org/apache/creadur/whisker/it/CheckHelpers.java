@@ -19,9 +19,10 @@
 package org.apache.creadur.whisker.it;
 
 
-import static org.apache.commons.collections4.CollectionUtils.*;
-import static org.apache.creadur.whisker.it.CheckHasPassedPredicate.*;
-import static org.apache.creadur.whisker.it.Not.*;
+import static org.apache.commons.collections4.CollectionUtils.exists;
+import static org.apache.creadur.whisker.it.CheckHasPassedPredicate.checkFailed;
+import static org.apache.creadur.whisker.it.CheckHasPassedPredicate.checkPassed;
+import static org.apache.creadur.whisker.it.Not.not;
 
 import java.util.ArrayList;
 import java.util.Collection;

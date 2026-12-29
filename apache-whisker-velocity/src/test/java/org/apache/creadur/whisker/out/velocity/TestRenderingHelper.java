@@ -18,7 +18,7 @@
  */
 package org.apache.creadur.whisker.out.velocity;
 
-import static org.apache.creadur.whisker.app.ConfigurationBuilder.*;
+import static org.apache.creadur.whisker.app.ConfigurationBuilder.aConfiguration;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.creadur.whisker.model.Descriptor;

@@ -24,8 +24,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.apache.creadur.whisker.model.LicenseBuilderForTesting.*;
-import static org.apache.creadur.whisker.model.OrganisationBuilderForTesting.*;
+import static org.apache.creadur.whisker.model.LicenseBuilderForTesting.defaultPrimaryLicense;
+import static org.apache.creadur.whisker.model.OrganisationBuilderForTesting.defaultPrimaryOrganisation;
 
 public class DescriptorBuilderForTesting {
 

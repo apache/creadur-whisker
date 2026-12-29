@@ -17,7 +17,19 @@
  * under the License.
  */
 
-import static org.apache.creadur.whisker.it.Helpers.*
+import static org.apache.creadur.whisker.it.Helpers.aLineContains
+import static org.apache.creadur.whisker.it.Helpers.aLineContainsAL2
+import static org.apache.creadur.whisker.it.Helpers.aLineContainsCDDL1
+import static org.apache.creadur.whisker.it.Helpers.aLineContainsCopyrightNotice
+import static org.apache.creadur.whisker.it.Helpers.aLineContainsMIT
+import static org.apache.creadur.whisker.it.Helpers.aLineContainsResource
+import static org.apache.creadur.whisker.it.Helpers.aggregate
+import static org.apache.creadur.whisker.it.Helpers.licenseIn
+import static org.apache.creadur.whisker.it.Helpers.licenseIsMissing
+import static org.apache.creadur.whisker.it.Helpers.noLineContains
+import static org.apache.creadur.whisker.it.Helpers.noticeIn
+import static org.apache.creadur.whisker.it.Helpers.noticeIsMissing
+import static org.apache.creadur.whisker.it.Helpers.results
 
 results = results()
 
